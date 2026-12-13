@@ -6,13 +6,13 @@ Manage local skills and MCP servers across **Codex, Claude Code and Cursor**. Pr
 
 ![Agent Shelf dashboard comparing three sample MCP servers and a shared skill](docs/dashboard-en.png)
 
-## Windows x64 desktop preview
+## Windows x64 portable desktop v0.7.0
 
-Download **Agent-Shelf-Windows-x64** from a successful [main CI run](https://github.com/baocqu/agent-shelf-cli/actions/workflows/ci.yml?query=branch%3Amain) while available (14 days). Extract the artifact, compare the inner ZIP with its SHA-256 file using PowerShell `Get-FileHash *.zip`, then extract that ZIP to a writable folder. Double-click **Agent Shelf.exe**. Keep all files together. The preview includes Electron and needs no separate Node.js installation. It is unsigned and separate from the v0.6.0 source release.
+Download the [desktop ZIP](https://github.com/baocqu/agent-shelf-cli/releases/download/v0.7.0/Agent-Shelf-Desktop-v0.7.0-win-x64.zip) and [SHA-256 checksum](https://github.com/baocqu/agent-shelf-cli/releases/download/v0.7.0/Agent-Shelf-Desktop-v0.7.0-win-x64.zip.sha256). Compare with PowerShell `Get-FileHash *.zip`. Extract all files to a writable folder and open **Agent Shelf.exe**. No Node.js installation is needed. The executable is unsigned.
 
-Start with the demo. Switching to a real project or user environment can modify actual files when you apply changes. Keep the adjacent `data` directory private. It holds the demo, browser state, profiles and history. Back it up before upgrading. Project paths are absolute. Close the window to stop the local server.
+Each launch opens the demo and restores your language. Use the Agent Shelf menu for zoom and reload, or press Ctrl+Shift+D to open the private `data` folder. Applying changes to real projects modifies files. To upgrade, quit, back up `data` and copy it beside the new executable before first launch. Registered paths are absolute.
 
-To build from a clean Windows x64 Git checkout, run `npm ci --ignore-scripts` and `npm run desktop:build`. The build verifies Electron 45.7.0, uses committed web and demo files, and tests the extracted app twice before writing to `dist`. Set `ELECTRON_ZIP` to a cached runtime archive for offline packaging.
+To build from a clean Windows x64 Git checkout, run `npm ci --ignore-scripts` and `npm run desktop:build`. The build verifies Electron 45.7.0, uses committed demo files, and tests the extracted app twice before writing to `dist`. Set `ELECTRON_ZIP` to a cached runtime archive for offline packaging.
 
 ## One-click launch and environments (v0.6.0)
 

@@ -1,0 +1,13 @@
+﻿Agent Shelf | Windows x64
+
+完整解压后双击 Agent Shelf.exe。无需安装 Node.js。
+默认进入演示项目。点击 English 或中文切换语言，下次打开时会保留选择。
+点击 Agent Shelf 菜单或按 Ctrl+Shift+D 打开数据目录。
+使用真实项目时，确认操作会更改实际文件。请勿分享 data 目录。
+升级时先退出程序并备份 data，再复制到新版本的程序目录。项目路径为绝对路径。
+
+Extract all files and open Agent Shelf.exe. No separate Node.js installation is needed.
+Start in the demo. Choose English or 中文 to remember your language across launches.
+Use the Agent Shelf menu or Ctrl+Shift+D to open the data folder.
+Applying changes to real projects modifies files. Keep data private.
+To upgrade, quit, back up data and copy it beside the new executable. Project paths are absolute.

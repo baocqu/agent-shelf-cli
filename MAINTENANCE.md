@@ -2,6 +2,12 @@
 
 Project owner and initial maintainer: [baocqu](https://github.com/baocqu).
 
+## 2026-12-13 · [v0.7.0](https://github.com/baocqu/agent-shelf-cli/releases/tag/v0.7.0)
+
+- Prepared the Windows x64 portable ZIP with a SHA-256 file and bilingual migration instructions.
+- Added a localized desktop menu, zoom controls, data folder shortcut and language persistence. Each launch starts in the demo.
+- Extended the packaged tests to verify the displayed version and language restoration across launches.
+
 ## 2026-12-13 · Windows x64 desktop preview
 
 - Packaged the local dashboard in a sandboxed Electron window with a writable demo and separate portable history. Added an archive checksum and a Windows CI artifact after the test matrix.

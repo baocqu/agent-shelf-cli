@@ -6,13 +6,13 @@
 
 ![Agent Shelf 示例面板，展示三个 MCP 服务和一个共享技能](docs/dashboard.png)
 
-## Windows x64 免安装桌面预览版
+## Windows x64 免安装桌面版 v0.7.0
 
-在 [main 分支成功的 CI 运行](https://github.com/baocqu/agent-shelf-cli/actions/workflows/ci.yml?query=branch%3Amain) 中下载 **Agent-Shelf-Windows-x64**，构建产物保留 14 天。解压外层文件，用 PowerShell 的 `Get-FileHash *.zip` 与附带的 SHA-256 校验文件比对，再将内层 ZIP 完整解压到可写目录，双击 **Agent Shelf.exe**。保留同目录的依赖文件。预览版内置 Electron，无需安装 Node.js，暂未签名，与 v0.6.0 正式版源码包分开提供。
+下载 [桌面版 ZIP](https://github.com/baocqu/agent-shelf-cli/releases/download/v0.7.0/Agent-Shelf-Desktop-v0.7.0-win-x64.zip) 和 [SHA-256 校验文件](https://github.com/baocqu/agent-shelf-cli/releases/download/v0.7.0/Agent-Shelf-Desktop-v0.7.0-win-x64.zip.sha256)。用 PowerShell 运行 `Get-FileHash *.zip` 核对校验值。完整解压到可写目录，双击 **Agent Shelf.exe**。无需安装 Node.js，程序尚未签名。
 
-默认打开演示项目。切换到真实项目或用户环境后，确认应用会修改实际文件。旁边的 `data` 目录保存演示项目、浏览器状态、环境登记和历史，请勿分享，升级前先备份。登记的项目使用绝对路径。关闭窗口即可停止本地服务。
+每次启动都打开演示项目并恢复上次的界面语言。通过 Agent Shelf 菜单缩放、刷新，或按 Ctrl+Shift+D 打开私有的 `data` 目录。对真实环境确认变更会修改实际文件。升级时先退出程序并备份 `data`，在首次启动前将其复制到新版可执行文件旁。项目登记使用绝对路径。
 
-在 Windows x64 的干净 Git 工作区依次运行 `npm ci --ignore-scripts` 和 `npm run desktop:build`。构建会校验 Electron 45.7.0，使用 Git 已提交的网页和演示文件，解压并两次启动验证后输出至 `dist`。可用 `ELECTRON_ZIP` 指向已缓存的运行时压缩包。
+在 Windows x64 的干净 Git 工作区依次运行 `npm ci --ignore-scripts` 和 `npm run desktop:build`。构建会校验 Electron 45.7.0，使用 Git 已提交的演示文件，解压并两次启动验证后输出至 `dist`。可用 `ELECTRON_ZIP` 指向已缓存的运行时压缩包。
 
 ## v0.6.0 一键启动与环境管理
 

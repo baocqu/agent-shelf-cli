@@ -1,9 +1,32 @@
-const { app, BrowserWindow, dialog } = require('electron')
-const { mkdirSync, existsSync, renameSync, mkdtempSync, cpSync } = require('node:fs')
+const { app, BrowserWindow, dialog, Menu, shell } = require('electron')
+const { mkdirSync, existsSync, renameSync, mkdtempSync, cpSync, readFileSync, writeFileSync } = require('node:fs')
 const { join, dirname } = require('node:path')
 
 const smoke = process.argv.includes('--smoke-test')
 const data = join(dirname(process.execPath), 'data')
+const preference = join(data, 'language.txt')
+
+function installMenu(english) {
+  const label = (zh, en) => english ? en : zh
+  win.setMenu(Menu.buildFromTemplate([{
+    label: 'Agent Shelf',
+    submenu: [
+      { label: label('打开数据目录', 'Open data folder'), accelerator: 'Ctrl+Shift+D',
+        click: async () => {
+          const error = await shell.openPath(data)
+          if (error) dialog.showErrorBox('Agent Shelf', error)
+        } },
+      { type: 'separator' },
+      { role: 'reload', label: label('刷新', 'Reload') },
+      { role: 'zoomIn', label: label('放大', 'Zoom in') },
+      { role: 'zoomOut', label: label('缩小', 'Zoom out') },
+      { role: 'resetZoom', label: label('恢复默认缩放', 'Reset zoom') },
+      { type: 'separator' },
+      { role: 'quit', label: label('退出', 'Quit') }
+    ]
+  }]))
+}
+
 let server
 let win
 
@@ -36,19 +59,34 @@ async function start() {
     width: 1220, height: 820, show: false, backgroundColor: '#fafafa',
     webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, devTools: false }
   })
-  win.removeMenu()
+  // Only restore the language. Always start in the demo with a fresh session.
+  const initial = existsSync(preference) && readFileSync(preference, 'utf8') === 'en' ? 'en' : 'zh-CN'
+  url.searchParams.set('lang', initial)
   const view = win.webContents
   view.setWindowOpenHandler(() => ({ action: 'deny' }))
   view.session.setPermissionRequestHandler((_sender, _permission, done) => done(false))
   view.on('will-navigate', (event, target) => {
     if (new URL(target).origin !== url.origin) event.preventDefault()
   })
+  view.on('did-finish-load', () => {
+    const current = new URL(view.getURL())
+    if (current.origin !== url.origin) return
+    const english = current.searchParams.get('lang') === 'en'
+    installMenu(english)
+    try {
+      writeFileSync(preference, english ? 'en' : 'zh-CN')
+    } catch {
+      if (smoke) return app.exit(1)
+      dialog.showErrorBox('Agent Shelf', '无法保存语言设置。 Unable to save language preference.')
+    }
+  })
   await win.loadURL(url.href)
   if (!smoke) return win.show()
 
-  for (const language of ['zh-CN', 'en']) {
-    if (language === 'en') {
-      url.searchParams.set('lang', language)
+  const next = initial === 'en' ? 'zh-CN' : 'en'
+  for (const language of [initial, next]) {
+    if (language === next) {
+      url.searchParams.set('lang', next)
       await win.loadURL(url.href)
     }
     const ok = await view.executeJavaScript(`(async () => {
@@ -56,6 +94,7 @@ async function start() {
         if (document.documentElement.lang === '${language}' &&
             document.querySelector('#mcp')?.textContent === '3' &&
             document.querySelector('#skills')?.textContent === '1' &&
+            document.querySelector('.foot span')?.textContent === 'v${app.getVersion()}' &&
             typeof require === 'undefined') return true
         await new Promise(resolve => setTimeout(resolve, 50))
       }
@@ -63,7 +102,7 @@ async function start() {
     })()`)
     if (!ok) throw Error('Dashboard smoke test failed for ' + language)
   }
-  require('node:fs').writeFileSync(join(data, 'smoke.ok'), 'zh-CN en')
+  writeFileSync(join(data, 'smoke.ok'), initial + ' ' + next)
   win.close()
 }
 
