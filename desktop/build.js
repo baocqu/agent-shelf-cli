@@ -42,7 +42,7 @@ try {
     name: 'agent-shelf-desktop', version: pkg.version, type: 'module', main: 'main.cjs'
   }))
   copyFileSync('desktop/main.cjs', join(app, 'main.cjs'))
-  for (const file of ['dashboard.js', 'history.js', 'inventory.js', 'profiles.js', 'skills.js', 'sync.js', 'LICENSE']) {
+  for (const file of ['dashboard.js', 'workspace.js', 'history.js', 'inventory.js', 'profiles.js', 'skills.js', 'sync.js', 'LICENSE']) {
     copyFileSync(file, join(app, file))
   }
   for (const dep of Object.keys(pkg.dependencies)) {

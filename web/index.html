@@ -21,13 +21,14 @@
     <button data-page="Skill"><svg><path d="m12 2 2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8Z"/></svg>Skills</button>
     <button data-page="history"><svg><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2"/></svg>历史与备份</button>
   </nav>
-  <div class="foot"><b>●</b> 本机运行 <span>v0.7.0</span></div>
+  <div class="foot"><b>●</b> 本机运行 <span>v0.8.0</span></div>
 </aside>
 <main>
   <header>
     <select id="profile" aria-label="当前环境" hidden></select>
     <button id="manage" hidden>管理环境</button>
     <div id="scope"></div>
+    <button id="settings">外观与更新</button>
     <button id="language" aria-label="English / 中文">English</button>
     <button id="export" disabled>导出 JSON</button>
     <button id="refresh"><svg><path d="M20 10a8 8 0 1 0-1 7m1-13v6h-6"/></svg>刷新</button>
@@ -42,10 +43,12 @@
       <button data-page="Skill"><span>Skills</span><strong id="skills">—</strong><svg viewBox="0 0 100 80"><path fill="currentColor" d="m46 6 9 25 25 9-25 9-9 25-9-25-25-9 25-9Z"/><path fill="currentColor" opacity=".5" d="m78 4 4 11 11 4-11 4-4 11-4-11-11-4 11-4Z"/></svg></button>
       <button data-page="history"><span>历史记录</span><strong id="historyCount">—</strong><svg viewBox="0 0 100 80"><g fill="currentColor"><path opacity=".28" d="M12 50 50 30 88 50 50 70Z"/><path opacity=".6" d="M12 39 50 19 88 39 50 59Z"/><path d="M12 28 50 8 88 28 50 48Z"/></g></svg></button>
     </div>
+    <div id="assistants" aria-label="助手检测"></div>
     <div id="issues"></div>
     <section class="panel">
       <div class="toolbar"><h2 id="label">配置清单</h2>
-        <input id="search" type="search" aria-label="搜索名称" placeholder="搜索服务或技能…">
+        <select id="category" aria-label="筛选分类" hidden></select>
+        <input id="search" type="search" aria-label="搜索名称或分类" placeholder="搜索名称或分类…">
         <button id="install">＋ 安装 Skill</button>
       </div>
       <div id="list"></div>

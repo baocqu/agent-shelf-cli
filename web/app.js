@@ -10,6 +10,109 @@ const changes = { install: t('安装'), update: t('更新'), uninstall: t('卸�
   added: t('新增'), removed: t('移除'), changed: t('修改') }
 let page = 'all'
 let items = []
+let categories = new Map()
+let updateInfo = { theme: 'system', auto: false }
+const systemDark = matchMedia('(prefers-color-scheme: dark)')
+
+function theme() {
+  const { theme } = updateInfo
+  document.documentElement.classList.toggle('dark', theme === 'dark' || (theme === 'system' && systemDark.matches))
+}
+systemDark.addEventListener('change', theme)
+
+function showUpdates(info) {
+  updateInfo = info
+  theme()
+  $('settings').textContent = info.available ? t('发现新版') + ' ' + info.latest : t('外观与更新')
+}
+
+function settings() {
+  open(t('外观与更新'), t('保存'), async () => {
+    await api('preferences', [appearance.value, automatic.value])
+    showUpdates({ ...updateInfo, theme: appearance.value, auto: automatic.value === 'yes' })
+    dialog.close()
+    if (updateInfo.auto) checkOnStartup()
+  })
+  const appearance = field(t('主题'), { system: t('跟随系统'), light: t('浅色'), dark: t('深色') })
+  appearance.value = updateInfo.theme
+  const automatic = field(t('自动检查更新'), { no: t('关闭'), yes: t('每天首次打开时') })
+  automatic.value = updateInfo.auto ? 'yes' : 'no'
+  note(t('仅向 GitHub 查询正式版号，不会自动下载安装。'))
+  const status = el('p')
+  status.setAttribute('role', 'status')
+  const describe = () => {
+    const { latest, failed, available, version } = updateInfo
+    status.textContent = 'v' + version + ' · ' + (failed ? t('检查失败，请稍后重试') :
+      !latest ? t('尚未检查') : available ? t('发现新版') + ' ' + latest : t('暂无更高版本') + ' (' + latest + ')')
+  }
+  describe()
+  const check = button(t('立即检查'), async () => {
+    check.disabled = true
+    status.textContent = t('检查中…')
+    try { showUpdates(await api('updates', ['manual'])); describe() }
+    catch { status.textContent = t('检查失败，请稍后重试') }
+    finally { check.disabled = false }
+  })
+  const releases = el('a', t('查看发布页'))
+  releases.href = 'https://github.com/baocqu/agent-shelf-cli/releases'
+  releases.target = '_blank'
+  releases.rel = 'noreferrer'
+  $('fields').append(status, check, releases)
+}
+
+function classify(item) {
+  open(t('设置分类') + ' · ' + item.name, t('保存'), async () => {
+    const value = input.value.trim()
+    if (value) await api('classify', [item.name, value])
+    else await api('unclassify', [item.name])
+    $('category').value = ''
+    await finish(t('分类已更新'))
+  })
+  const input = field(t('分类名称（留空移除）'))
+  input.required = false
+  input.maxLength = 40
+  input.value = categories.get(item.name) || ''
+  input.setAttribute('list', 'existing')
+  const list = el('datalist')
+  list.id = 'existing'
+  for (const value of new Set(categories.values())) if (value) list.append(new Option(value, value))
+  $('fields').append(list)
+}
+
+const states = {
+  disabled: '未启用', unsupported: '不支持检查', changed: '配置已变化，请重试', ok: '端点可达',
+  auth: '需要认证或无权限', method: '收到响应，不支持 HEAD', redirect: '重定向未跟随',
+  http: 'HTTP 错误', timeout: '连接超时', offline: '连接失败'
+}
+
+async function checkServer(item) {
+  const targets = Object.entries(item.clients).filter(([, state]) => state === 'url')
+  const entries = await Promise.all(targets.map(async ([name]) =>
+    [name, await api('endpoint', [name, item.name])]))
+  const ready = entries.filter(([, endpoint]) => endpoint.id)
+  open(t('检查连接') + ' · ' + item.name, ready.length ? t('发送检查请求') : '', async () => {
+    const [client, endpoint] = ready[Number(select.value)]
+    select.disabled = true
+    status.textContent = t('检查中…')
+    try {
+      const result = await api('probe', [client, item.name, endpoint.id])
+      status.textContent = client + ' · ' + t(states[result.state]) + (result.status ? ' · HTTP ' + result.status : '')
+    } finally { select.disabled = false }
+  })
+  if (ready.length) {
+    note(t('仅对选中的可信端点发送一次 HEAD，不附带配置的请求头，不验证 MCP 功能。'))
+  }
+  const select = ready.length ? field(t('检查目标'), Object.fromEntries(ready.map(([client, info], i) =>
+    [i, client + ' · ' + info.origin]))) : null
+  for (const [client, value] of Object.entries(item.clients)) {
+    if (value !== 'url') note(client + ' · ' + (value === 'command' ? t('不会启动本地命令') : t('未启用或未知')))
+  }
+  for (const [name, result] of entries) if (!result.id) note(name + ' · ' + t(states[result.state]))
+  const status = el('p')
+  status.setAttribute('role', 'status')
+  $('fields').append(status)
+  if (select) select.onchange = () => { status.textContent = '' }
+}
 let records = []
 const dialog = document.querySelector('dialog')
 
@@ -72,6 +175,7 @@ function render() {
   $('label').textContent = history ? t('历史记录') : t('配置清单')
   $('install').hidden = history || page === 'MCP'
   $('search').hidden = history
+  $('category').hidden = page !== 'Skill'
   $('note').textContent = history ? t('快照保留名称和文件摘要。加密备份另含配置原文。技能恢复副本单独保存在本机。')
     : t('— 表示未发现对应条目。状态来自配置文件，不代表服务正在运行。')
   if (history) {
@@ -85,12 +189,20 @@ function render() {
     if (records.length > 1) $('list').prepend(button(t('比较两条记录'), compare))
     return
   }
-  const rows = items.filter(item => (page === 'all' || page === item.kind) &&
-    item.name.toLowerCase().includes($('search').value.trim().toLowerCase())).map(item => {
+  const filter = page === 'Skill' ? $('category').value : ''
+  const query = $('search').value.trim().toLowerCase()
+  const rows = items.filter(item => {
+    const category = item.kind === 'Skill' && categories.get(item.name) || ''
+    return (page === 'all' || page === item.kind) &&
+      (!filter || (filter === '-' ? !category : category === filter.slice(1))) &&
+      [item.name, category].some(value => value.toLowerCase().includes(query))
+  }).map(item => {
     const mcp = item.kind === 'MCP'
     const actions = [button(mcp ? t('同步') : t('复制'), () => transfer(item))]
+    if (mcp) actions.push(button(t('检查连接'), () => checkServer(item).catch(e => notice(e.message, true))))
+    else actions.push(button(t('分类'), () => classify(item)))
     if (!mcp) actions.push(button(t('更新'), () => localSkill('update', item)), button(t('卸载'), () => localSkill('uninstall', item)))
-    return [[el('span', item.kind, 'badge ' + (mcp ? '' : 'purple')), '  ' + item.name],
+    return [[el('span', item.kind, 'badge ' + (mcp ? '' : 'purple')), '  ' + item.name, !mcp && categories.get(item.name) ? el('span', categories.get(item.name), 'tag') : ''],
       ...Object.values(clients).map(client => state(item.clients[client])), actions]
   })
   $('list').replaceChildren(rows.length ? grid([t('名称'), ...Object.values(clients), t('操作')], rows)
@@ -101,6 +213,18 @@ async function refresh(message = '') {
   try {
     const data = await api('scan')
     items = data.items
+    categories = new Map(data.categories)
+    const previous = $('category').value
+    const labels = [...new Set(categories.values())].filter(Boolean).sort()
+    $('category').replaceChildren(new Option(t('全部分类'), ''), new Option(t('未分类'), '-'),
+      ...labels.map(label => new Option(label, '+' + label)))
+    if (previous === '-' || labels.includes(previous.slice(1))) $('category').value = previous
+    $('assistants').replaceChildren(...data.assistants.map(info => {
+      const node = el('div')
+      node.append(el('strong', info.name), el('span', info.executable ? t('找到程序') : t('未找到程序'),
+        info.executable ? 'found' : ''), el('span', info.configured ? t('发现配置') : t('无配置')))
+      return node
+    }))
     $('export').disabled = false
     $('export').onclick = () => {
       const report = { scope: data.scope, items: data.items, issues: data.issues }
@@ -266,6 +390,8 @@ document.querySelectorAll('[data-page]').forEach(b => b.onclick = () => {
   $('search').value = ''
   render()
 })
+$('category').onchange = render
+$('settings').onclick = settings
 $('search').oninput = render
 $('refresh').onclick = () => refresh()
 $('backup').onclick = () => save(true)
@@ -320,8 +446,16 @@ async function manage() {
 function profileName(entry) {
   return entry.name ?? (entry.scope === 'user' ? t('用户目录') : t('启动项目'))
 }
+async function checkOnStartup() {
+  try {
+    const { latest, available, failed } = await api('updates', ['startup'])
+    showUpdates({ ...updateInfo, latest, available, failed })
+  } catch { notice(t('检查失败，请稍后重试'), true) }
+}
 async function init() {
   try {
+    showUpdates(await api('updates', ['cached']))
+    if (updateInfo.auto) checkOnStartup()
     const entries = await api('profiles')
     if (entries.length) {
       for (const entry of entries) $('profile').add(new Option(profileName(entry), entry.id))

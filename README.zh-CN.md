@@ -8,6 +8,17 @@
 
 ![桌面版总览，横向对比三款助手的三个 MCP 服务和一个共享技能](docs/desktop-zh-CN.png)
 
+## 主分支 v0.8.0
+
+请[从源码运行](#从源码运行)或自行构建 Windows 桌面版。下方的 **v0.7.0 免安装包**尚未包含这些功能。
+
+- **助手检测**随清单刷新。分别显示是否找到程序和当前范围是否有配置。在 PATH 和常见目录中查找 codex、claude、cursor，不执行程序。自定义安装位置可能无法识别。
+- **MCP 服务 → 检查连接**会列出配置中的服务地址。核对原始配置并选择可信目标，点击「发送检查请求」。程序向配置路径发送一次 HEAD，4.5 秒超时，不带配置的请求头，不跟随重定向。仅支持 HTTPS 或 localhost、127.0.0.1、[::1] 上的 HTTP。跳过含账号信息、查询参数或片段的地址。服务器会收到路径，请先确认其中没有敏感信息。不会启动本地命令或已禁用的服务。401、405 等响应表明收到 HTTP 回应，不能证明 MCP 握手成功或工具可用。
+- **Skills → 分类**可给当前项目或用户范围内的同名技能设置一个标签。试着给 review 设置 QA，再搜索 qa 或使用分类筛选。清空名称并保存即可移除。分类独立存放，不改写 SKILL.md，也不进入配置备份或清单导出。
+- **外观与更新**提供跟随系统、浅色、深色三种主题。可「立即检查」，或开启自动检查，在距上次查询满 24 小时后首次打开时查询 GitHub 最新正式版。默认关闭自动检查，不发送清单，不自动下载或安装。
+
+偏好与分类保存在桌面版的 `data/shelf` 或面板存储目录（默认 `~/.agent-shelf`）。分类可能包含项目相关信息，请妥善保管。
+
 ## Windows x64 快速上手
 
 1. 下载 [v0.7.0 免安装 ZIP](https://github.com/baocqu/agent-shelf-cli/releases/download/v0.7.0/Agent-Shelf-Desktop-v0.7.0-win-x64.zip) 和 [校验文件](https://github.com/baocqu/agent-shelf-cli/releases/download/v0.7.0/Agent-Shelf-Desktop-v0.7.0-win-x64.zip.sha256)。在下载目录用 PowerShell 运行 `Get-FileHash .\Agent-Shelf-Desktop-v0.7.0-win-x64.zip`，核对 SHA-256。程序尚未签名。

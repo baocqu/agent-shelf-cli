@@ -8,6 +8,17 @@ Compare MCP servers and local skills across **Codex, Claude Code and Cursor**. S
 
 ![Agent Shelf desktop showing three MCP servers and a shared skill across three assistants](docs/desktop-en.png)
 
+## v0.8.0 on main
+
+[Run from source](#run-from-source) or build the Windows desktop from this checkout. The **v0.7.0 ZIP** linked below predates these features.
+
+- **Assistant detection** runs on refresh. Compare executable discovery with evidence of configuration in the selected scope. The app looks for codex, claude and cursor on PATH and in common locations without running them. Custom installations can be missed.
+- **MCP servers → Check connection** shows the configured origin. Select a trusted endpoint and choose **Send request**. One HEAD request goes to the configured path with a 4.5 second timeout, no configured headers and no redirect following. Use HTTPS or local HTTP on localhost, 127.0.0.1 or [::1]. URLs with credentials, queries or fragments are skipped. Paths are sent to the server, so check the original configuration first. Disabled entries and local commands are never started. A response such as 401 or 405 confirms HTTP contact only. This does not perform an MCP handshake or test tools.
+- **Skills → Category** assigns one custom label per skill name in the current project or user scope. Try assigning QA to review, then search for qa or use the category filter. Clear the label to remove it. Labels persist separately from SKILL.md and are excluded from configuration backups and exports.
+- **Appearance & updates** offers system, light and dark themes. Choose **Check now** or opt into a check on first launch after 24 hours. The app queries the public GitHub latest release endpoint without sending inventory data. It never downloads or installs updates automatically. Automatic queries default to off.
+
+Preferences and labels live under `data/shelf` on the desktop or the dashboard storage directory (by default `~/.agent-shelf`). Keep them private. Category names can reveal project details.
+
 ## Start on Windows x64
 
 1. Download the [v0.7.0 desktop ZIP](https://github.com/baocqu/agent-shelf-cli/releases/download/v0.7.0/Agent-Shelf-Desktop-v0.7.0-win-x64.zip) and [checksum](https://github.com/baocqu/agent-shelf-cli/releases/download/v0.7.0/Agent-Shelf-Desktop-v0.7.0-win-x64.zip.sha256). In the download folder run `Get-FileHash .\Agent-Shelf-Desktop-v0.7.0-win-x64.zip` in PowerShell and compare the SHA-256 values. The app is unsigned.

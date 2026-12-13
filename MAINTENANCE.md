@@ -2,6 +2,13 @@
 
 Project owner and initial maintainer: [baocqu](https://github.com/baocqu).
 
+## 2026-12-13 · v0.8.0 on main
+
+- Distinguished executable discovery from workspace configuration. Added manual HTTP reachability checks with origin confirmation and stale target detection.
+- Added local skill categories, search and filtering, system/light/dark themes, and opt-in GitHub release checks. Kept scans offline.
+- Extended dashboard and packaged tests to cover category persistence, theme restoration and endpoint selection. Checked both language layouts at desktop and narrow widths.
+- The v0.7.0 release remains available separately. This entry tracks source development.
+
 ## 2026-12-13 · Desktop walkthrough and user feedback
 
 - Captured the v0.7.0 desktop inventory and MCP preview in both languages using a separate demo folder.

@@ -49,6 +49,31 @@ async function fixture(t, multiple = false) {
   return { origin, post, call, dir, root }
 }
 
+test('dashboard stores skill categories and preferences without changing the demo', async t => {
+  const { call, post, root } = await fixture(t)
+  const original = readFileSync(join(root, '.agents/skills/review/SKILL.md'))
+  await call('classify', ['review', 'QA'])
+  const report = await call('scan')
+  assert.deepEqual(report.categories, [['review', 'QA']])
+  assert.equal(report.assistants.length, 3)
+  await call('unclassify', ['review'])
+  assert.deepEqual((await call('scan')).categories, [['review', '']])
+  assert.deepEqual(readFileSync(join(root, '.agents/skills/review/SKILL.md')), original)
+  await call('preferences', ['dark', 'no'])
+  assert.equal((await call('updates', ['cached'])).theme, 'dark')
+  assert.equal((await post({ command: 'updates', args: ['invalid'] })).status, 400)
+})
+
+test('dashboard checks only configured entries and rejects stale HTTP confirmations', async t => {
+  const { call, root } = await fixture(t)
+  const pair = ['Claude Code', 'docs']
+  const plan = await call('endpoint', pair)
+  assert.equal(plan.origin, 'https://docs.example.org')
+  writeFileSync(join(root, '.mcp.json'), JSON.stringify({ mcpServers: { docs: { url: 'https://example.org' } } }))
+  assert.equal((await call('probe', [...pair, plan.id])).state, 'changed')
+  assert.equal((await call('endpoint', ['Cursor', 'preview'])).state, 'unsupported')
+})
+
 test('dashboard serves only bundled assets and requires its own browser session', async t => {
   const { origin, post } = await fixture(t)
   assert.match(origin, /^http:\/\/127\.0\.0\.1:/)

@@ -23,7 +23,7 @@ export function sources(scope) {
   return ['.codex/config.toml', scope === 'user' ? '.claude.json' : '.mcp.json', '.cursor/mcp.json']
 }
 
-export function scan(root, scope = 'project', capture = null) {
+export function scan(root, scope = 'project', capture = null, visitServer = null) {
   if (!lstatSync(root).isDirectory()) throw Error('invalid root')
   const rows = new Map()
   const issues = []
@@ -61,6 +61,7 @@ export function scan(root, scope = 'project', capture = null) {
         const mode = ['command', 'url'].find(k => typeof server[k] === 'string' && server[k].trim())
         const state = i === 0 && server.enabled === false ? 'disabled' : mode || 'unknown'
         add('MCP', name, [clients[i]], state)
+        visitServer?.(clients[i], name, state, server)
         if (state === 'unknown') issues.push({ source, problem: 'unrecognized server transport' })
       }
     } catch {

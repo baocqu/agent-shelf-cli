@@ -63,7 +63,10 @@ async function start() {
   const initial = existsSync(preference) && readFileSync(preference, 'utf8') === 'en' ? 'en' : 'zh-CN'
   url.searchParams.set('lang', initial)
   const view = win.webContents
-  view.setWindowOpenHandler(() => ({ action: 'deny' }))
+  view.setWindowOpenHandler(({ url }) => {
+    if (url === 'https://github.com/baocqu/agent-shelf-cli/releases') shell.openExternal(url).catch(() => {})
+    return { action: 'deny' }
+  })
   view.session.setPermissionRequestHandler((_sender, _permission, done) => done(false))
   view.on('will-navigate', (event, target) => {
     if (new URL(target).origin !== url.origin) event.preventDefault()
@@ -102,6 +105,39 @@ async function start() {
     })()`)
     if (!ok) throw Error('Dashboard smoke test failed for ' + language)
   }
+  await view.executeJavaScript(`(async () => {
+    const find = selector => document.querySelector(selector)
+    async function wait(test) {
+      for (let i = 0; i < 100; i++) {
+        if (test()) return
+        await new Promise(resolve => setTimeout(resolve, 50))
+      }
+      throw Error('Desktop interaction timed out: ' + test)
+    }
+    if (document.querySelectorAll('#assistants strong').length !== 3) throw Error('Missing assistants')
+    if ('${initial}' === 'en' && (!find('html.dark') || find('.tag')?.textContent !== 'QA')) {
+      throw Error('Preferences or category lost on restart')
+    }
+    find('#settings').click()
+    find('#fields select').value = 'dark'
+    find('#submit').click()
+    await wait(() => find('html.dark') && !find('dialog[open]'))
+    find('nav [data-page=Skill]').click()
+    find('#list tbody button:nth-of-type(2)').click()
+    find('#fields input').value = 'QA'
+    find('#submit').click()
+    await wait(() => !find('dialog[open]') && find('.tag')?.textContent === 'QA')
+    find('#category').value = '+QA'
+    find('#category').dispatchEvent(new Event('change'))
+    find('#search').value = 'qa'
+    find('#search').dispatchEvent(new Event('input'))
+    if (!find('#list tbody')) throw Error('Category search failed')
+    find('nav [data-page=MCP]').click()
+    const docs = [...document.querySelectorAll('#list tbody tr')].find(row => row.textContent.includes('docs'))
+    docs.querySelector('button:nth-of-type(2)').click()
+    await wait(() => find('#fields select')?.textContent.includes('docs.example.org'))
+    find('#cancel').click()
+  })()`)
   writeFileSync(join(data, 'smoke.ok'), initial + ' ' + next)
   win.close()
 }

@@ -2,7 +2,7 @@ import { createServer } from 'node:http'
 import { randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { isAbsolute } from 'node:path'
-import { scan } from './inventory.js'
+import { connection, workspace } from './workspace.js'
 import { history } from './history.js'
 import { sync, rollback, SyncError } from './sync.js'
 import { skill, SkillError } from './skills.js'
@@ -17,7 +17,8 @@ const assets = new Map([
 
 function dispatch(root, scope, home, store, request) {
   const { command, args = [], apply, password } = request
-  const sizes = { scan: 0, history: 0, snapshot: 0, backup: 0, diff: 2, unpack: 2, sync: 3, rollback: 1, skill: null }
+  const sizes = { scan: 0, history: 0, snapshot: 0, backup: 0, diff: 2, unpack: 2, sync: 3, rollback: 1, skill: null,
+    endpoint: 2, probe: 3, classify: 2, unclassify: 1, preferences: 2, updates: 1 }
   if (!Object.hasOwn(sizes, command) || !Array.isArray(args) || args.some(v => typeof v !== 'string' || !v) ||
     (command !== 'skill' && args.length !== sizes[command]) ||
     (apply !== undefined && !/^[0-9a-f]{20}$/.test(String(apply)))) throw Error()
@@ -26,7 +27,13 @@ function dispatch(root, scope, home, store, request) {
     return password
   }
   switch (command) {
-    case 'scan': return { ...scan(root, scope), root }
+    case 'scan': return workspace(root, scope, home).inventory()
+    case 'endpoint':
+    case 'probe': return connection(root, scope, ...args)
+    case 'classify': return workspace(root, scope, home).classify(...args)
+    case 'unclassify': return workspace(root, scope, home).classify(args[0], '')
+    case 'preferences': return workspace(root, scope, home).preferences(...args)
+    case 'updates': return workspace(root, scope, home).updates(...args)
     case 'history': return store.list()
     case 'snapshot': return store.save()
     case 'backup': return store.save(phrase())
@@ -83,7 +90,7 @@ export async function dashboard(root, scope, home, multiple = false) {
       // Selection belongs to the request, never to the server shared by other tabs.
       const selected = registry ? registry.select(id) : { root, scope }
       const store = registry ? history(selected.root, selected.scope, home) : initial
-      send(200, dispatch(selected.root, selected.scope, home, store, data))
+      send(200, await dispatch(selected.root, selected.scope, home, store, data))
     } catch (error) {
       const message = error instanceof SkillError || error instanceof SyncError
         ? error.message : '请检查配置诊断、绝对路径、目录权限或备份口令。'
