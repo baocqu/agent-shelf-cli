@@ -2,7 +2,14 @@
 
 Project owner and initial maintainer: [baocqu](https://github.com/baocqu).
 
+## 2026-12-13 · Windows x64 desktop preview
+
+- Packaged the local dashboard in a sandboxed Electron window with a writable demo and separate portable history. Added an archive checksum and a Windows CI artifact after the test matrix.
+- Added packaged startup checks for both languages, demo inventory and preservation of a local edit across restarts.
+
 ## 2026-12-13 · v0.6.0
+
+- Published the [stable source release](https://github.com/baocqu/agent-shelf-cli/releases/tag/v0.6.0) from b4ece0b after [six CI jobs passed](https://github.com/baocqu/agent-shelf-cli/actions/runs/49082690225).
 
 - Added Chinese and English UI switching, platform starters and optional browser launch. Existing single-scope dashboard commands still work.
 - Added opt-in project registration, rename, removal and per-tab selection. Registry files contain local names and paths only. Each request resolves its selected root before using existing configuration and history operations.

@@ -6,6 +6,14 @@ Manage local skills and MCP servers across **Codex, Claude Code and Cursor**. Pr
 
 ![Agent Shelf dashboard comparing three sample MCP servers and a shared skill](docs/dashboard-en.png)
 
+## Windows x64 desktop preview
+
+Download **Agent-Shelf-Windows-x64** from a successful [main CI run](https://github.com/baocqu/agent-shelf-cli/actions/workflows/ci.yml?query=branch%3Amain) while available (14 days). Extract the artifact, compare the inner ZIP with its SHA-256 file using PowerShell `Get-FileHash *.zip`, then extract that ZIP to a writable folder. Double-click **Agent Shelf.exe**. Keep all files together. The preview includes Electron and needs no separate Node.js installation. It is unsigned and separate from the v0.6.0 source release.
+
+Start with the demo. Switching to a real project or user environment can modify actual files when you apply changes. Keep the adjacent `data` directory private. It holds the demo, browser state, profiles and history. Back it up before upgrading. Project paths are absolute. Close the window to stop the local server.
+
+To build from a clean Windows x64 Git checkout, run `npm ci --ignore-scripts` and `npm run desktop:build`. The build verifies Electron 45.7.0, uses committed web and demo files, and tests the extracted app twice before writing to `dist`. Set `ELECTRON_ZIP` to a cached runtime archive for offline packaging.
+
 ## One-click launch and environments (v0.6.0)
 
 Install Node.js 22+ with npm, then use a trusted checkout or extracted source archive. On Windows double-click **start.cmd**. On macOS open **start.command**. On Linux or if the archive lost executable permissions, run `sh start.command`. The scripts run `npm ci --ignore-scripts` if dependencies are missing, which requires registry access on first use and replaces the local node_modules directory. After installation, `npm start` works on all three platforms.

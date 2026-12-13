@@ -14,7 +14,8 @@
   "scripts": {
     "start": "node cli.js dashboard --profiles --open --project examples/demo",
     "test": "node --test",
-    "demo": "node cli.js --project examples/demo"
+    "demo": "node cli.js --project examples/demo",
+    "desktop:build": "node desktop/build.js"
   },
   "dependencies": {
     "jsonc-parser": "3.3.1",

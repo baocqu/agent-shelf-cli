@@ -19,3 +19,26 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: node cli.js --project examples/demo --check
+
+  portable:
+    needs: test
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm run desktop:build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Agent-Shelf-Windows-x64
+          path: |
+            dist/*.zip
+            dist/*.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
