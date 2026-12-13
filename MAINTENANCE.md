@@ -2,12 +2,12 @@
 
 Project owner and initial maintainer: [baocqu](https://github.com/baocqu).
 
-## 2026-12-13 · v0.8.0 on main
+## 2026-12-13 · [v0.8.0](https://github.com/baocqu/agent-shelf-cli/releases/tag/v0.8.0)
 
 - Distinguished executable discovery from workspace configuration. Added manual HTTP reachability checks with origin confirmation and stale target detection.
 - Added local skill categories, search and filtering, system/light/dark themes, and opt-in GitHub release checks. Kept scans offline.
 - Extended dashboard and packaged tests to cover category persistence, theme restoration and endpoint selection. Checked both language layouts at desktop and narrow widths.
-- The v0.7.0 release remains available separately. This entry tracks source development.
+- Published the portable Windows x64 ZIP and SHA-256 file from [verified CI](https://github.com/baocqu/agent-shelf-cli/actions/runs/49099835394) at commit 100a136. Downloaded both public assets, verified the checksum and checked all 154 archive entries against the locally tested package, allowing for line endings.
 
 ## 2026-12-13 · Desktop walkthrough and user feedback
 

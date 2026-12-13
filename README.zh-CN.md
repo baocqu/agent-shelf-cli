@@ -1,6 +1,6 @@
 # Agent Shelf
 
-[English](README.md) · [Windows x64 免安装包](https://github.com/baocqu/agent-shelf-cli/releases/download/v0.7.0/Agent-Shelf-Desktop-v0.7.0-win-x64.zip) · [发布说明](https://github.com/baocqu/agent-shelf-cli/releases/latest) · [报告问题](https://github.com/baocqu/agent-shelf-cli/issues/new?template=bug_report.md) · [使用反馈与建议](https://github.com/baocqu/agent-shelf-cli/issues/new?template=feedback.md)
+[English](README.md) · [Windows x64 免安装包](https://github.com/baocqu/agent-shelf-cli/releases/download/v0.8.0/Agent-Shelf-Desktop-v0.8.0-win-x64.zip) · [发布说明](https://github.com/baocqu/agent-shelf-cli/releases/latest) · [报告问题](https://github.com/baocqu/agent-shelf-cli/issues/new?template=bug_report.md) · [使用反馈与建议](https://github.com/baocqu/agent-shelf-cli/issues/new?template=feedback.md)
 
 在同一个窗口对比 **Codex、Claude Code 和 Cursor** 的 MCP 服务与 Skills。找出哪款助手缺少配置，预览要写入的文件和字段，再决定是否同步。加密备份保存在本机。
 
@@ -8,9 +8,9 @@
 
 ![桌面版总览，横向对比三款助手的三个 MCP 服务和一个共享技能](docs/desktop-zh-CN.png)
 
-## 主分支 v0.8.0
+## v0.8.0 新功能
 
-请[从源码运行](#从源码运行)或自行构建 Windows 桌面版。下方的 **v0.7.0 免安装包**尚未包含这些功能。
+[下载 Windows 免安装版](https://github.com/baocqu/agent-shelf-cli/releases/tag/v0.8.0)或[从源码运行](#从源码运行)。
 
 - **助手检测**随清单刷新。分别显示是否找到程序和当前范围是否有配置。在 PATH 和常见目录中查找 codex、claude、cursor，不执行程序。自定义安装位置可能无法识别。
 - **MCP 服务 → 检查连接**会列出配置中的服务地址。核对原始配置并选择可信目标，点击「发送检查请求」。程序向配置路径发送一次 HEAD，4.5 秒超时，不带配置的请求头，不跟随重定向。仅支持 HTTPS 或 localhost、127.0.0.1、[::1] 上的 HTTP。跳过含账号信息、查询参数或片段的地址。服务器会收到路径，请先确认其中没有敏感信息。不会启动本地命令或已禁用的服务。401、405 等响应表明收到 HTTP 回应，不能证明 MCP 握手成功或工具可用。
@@ -21,7 +21,7 @@
 
 ## Windows x64 快速上手
 
-1. 下载 [v0.7.0 免安装 ZIP](https://github.com/baocqu/agent-shelf-cli/releases/download/v0.7.0/Agent-Shelf-Desktop-v0.7.0-win-x64.zip) 和 [校验文件](https://github.com/baocqu/agent-shelf-cli/releases/download/v0.7.0/Agent-Shelf-Desktop-v0.7.0-win-x64.zip.sha256)。在下载目录用 PowerShell 运行 `Get-FileHash .\Agent-Shelf-Desktop-v0.7.0-win-x64.zip`，核对 SHA-256。程序尚未签名。
+1. 下载 [v0.8.0 免安装 ZIP](https://github.com/baocqu/agent-shelf-cli/releases/download/v0.8.0/Agent-Shelf-Desktop-v0.8.0-win-x64.zip) 和 [校验文件](https://github.com/baocqu/agent-shelf-cli/releases/download/v0.8.0/Agent-Shelf-Desktop-v0.8.0-win-x64.zip.sha256)。在下载目录用 PowerShell 运行 `Get-FileHash .\Agent-Shelf-Desktop-v0.8.0-win-x64.zip`，核对 SHA-256。程序尚未签名。
 2. 将文件**完整解压**到可写目录，双击 **Agent Shelf.exe**，无需安装 Node.js。若界面为英文，点击顶部的「中文」。
 3. 确认当前是「启动项目」。初次打开会看到 3 个 MCP 服务和 1 个 Skill。横线表示未找到对应配置。清单无法判断服务是否在线。
 
