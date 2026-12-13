@@ -2,6 +2,12 @@
 
 Project owner and initial maintainer: [baocqu](https://github.com/baocqu).
 
+## 2026-12-13 · v0.4.0
+
+- Implemented local skill install, update, uninstall and cross-client copy with content-bound previews. Added Cursor shared-folder handling and verified plaintext recovery copies before replacement or removal.
+- Added 14 tests covering all six directions, asset preservation, stale previews, scope separation, links, size limits and failed backup storage. Windows clean install passed all 40 tests. [CI history](https://github.com/baocqu/agent-shelf-cli/actions/workflows/ci.yml)
+- Updated both guides, including manual recovery and limitations. Developed and tested with OpenAI Codex assistance.
+
 ## 2026-12-13 · v0.3.0
 
 - Added single-server MCP sync in all six directions between Codex, Claude Code and Cursor. Preview lists changed fields without printing values. Nonportable entries are rejected.

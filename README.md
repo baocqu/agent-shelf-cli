@@ -2,7 +2,7 @@
 
 [中文指南](README.zh-CN.md) · [Maintenance log](MAINTENANCE.md) · [CI](https://github.com/baocqu/agent-shelf-cli/actions)
 
-Compare MCP servers and skill folders across **Codex, Claude Code and Cursor**. Scan locally, preview one MCP change, then opt in to sync or rollback.
+Manage local skills and MCP servers across **Codex, Claude Code and Cursor**. Preview a change before applying it.
 
 ## Try the fixture
 
@@ -40,6 +40,23 @@ The default root is the current directory. Use one scope at a time. A dash indic
 | [Cursor](https://cursor.com/guides/coding-agent-mcp) | .cursor/mcp.json | .cursor/mcp.json | [.cursor/skills and .agents/skills](https://cursor.com/docs/skills) |
 
 Reads top-level `mcp_servers` in TOML and `mcpServers` in strict JSON. Classifies command and URL transports. Skills use immediate folder names containing a regular SKILL.md. Only these paths are covered. No ancestor search, custom home overrides, plugin discovery, nested Claude project settings, policy resolution or skill frontmatter validation.
+
+## Manage local skills (v0.4.0)
+
+Run these examples from the checkout with an existing, disposable project directory. Each command previews a change. Inspect the source files and the destination, then repeat **that command** with its own `--apply TOKEN`. No passphrase is needed for skills. Use `--json` for structured results or replace the project option with `--user` for your home directory.
+
+```sh
+node cli.js skill install claude examples/demo/.claude/skills/review --project /path/to/project
+node cli.js skill copy claude codex review --project /path/to/project
+node cli.js skill update claude /path/to/new-version/review --project /path/to/project
+node cli.js skill uninstall claude review --project /path/to/project
+```
+
+- Install and update take a trusted **local directory**. Its basename identifies the skill. Use 1–64 ASCII letters, digits, hyphens or underscores starting with a letter or digit. A nonempty SKILL.md is required. The CLI does not validate frontmatter, download packages or run scripts. Review the entire folder before allowing an assistant to use it.
+- Install refuses existing folders. Update requires an existing folder. Copy installs or updates a named skill from another client. Updates replace the complete tree, including local edits and files missing from the new version. The preview counts files and subdirectories. A changed source or target invalidates the token. Close other writers while applying changes.
+- Codex uses the shared .agents/skills directory. Cursor can also see it. Copying an identical shared skill to Cursor can return `shared` without creating another folder. Cursor reads prefer its native folder. Cursor update and uninstall operate only on .cursor/skills. A Codex uninstall may affect Cursor.
+- Before a replacement or uninstall, the old tree is copied and verified under `~/.agent-shelf/skill-backup-*/NAME` or the private `AGENT_SHELF_HOME` override. These are **plaintext directories** outside MCP history. Keep them private and outside repositories. Save the printed path. To recover, use that path as the source for install if absent or update if still installed. Review and confirm the new preview. Original ownership, timestamps and exact permissions are not preserved.
+- Each tree is limited to 512 entries, 16 MiB and 16 nested directory levels. Links, special files, .git, .env variants and node_modules are refused. Other files, including hidden ones, may be copied. Use only trusted, stable paths.
 
 ## Sync one MCP server (v0.3.0)
 

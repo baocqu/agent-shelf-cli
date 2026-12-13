@@ -1,6 +1,6 @@
 # Agent Shelf · AI 编程助手配置清单
 
-在同一张表里对比 Codex、Claude Code 和 Cursor 的 MCP 服务与 Skills。v0.3.0 支持按名称同步单个 MCP 服务，默认只预览，确认后才写入目标文件。
+统一管理 Codex、Claude Code 和 Cursor 的 MCP 服务与本地 Skills。v0.4.0 增加技能安装、更新、卸载和跨助手复制，默认只预览。
 
 ## 快速体验
 
@@ -20,6 +20,23 @@ npm run demo
 表中的横线表示该位置未读到同名条目。先检查诊断信息。相同名称不能证明配置内容一致。技能按目录名及 SKILL.md 是否存在识别。未模拟客户端权限、继承、插件或实际可用状态。详细路径见[支持范围](README.md#inspect-a-scope)。
 
 扫描期间不联网、不执行服务、不改文件。报告保留名称，分享前请自行检查。请勿上传真实配置。使用可信且稳定的本地目录，单份配置上限 4 MiB，链接路径会跳过并报告。
+
+## 本地 Skills 管理
+
+在仓库根目录运行下列命令，将项目路径替换为已有的测试目录。每条命令先预览，核对源文件和目标后，在原命令末尾加上该次返回的 `--apply TOKEN` 再执行。技能操作无需口令。可用 `--json` 输出结构化结果，或用 `--user` 替代项目参数来管理用户目录。
+
+```sh
+node cli.js skill install claude examples/demo/.claude/skills/review --project /path/to/project
+node cli.js skill copy claude codex review --project /path/to/project
+node cli.js skill update claude /path/to/new-version/review --project /path/to/project
+node cli.js skill uninstall claude review --project /path/to/project
+```
+
+- 安装和更新使用可信的本地目录。目录名就是技能名，限 1 至 64 个英文字母、数字、连字符或下划线，以字母或数字开头。目录须含非空 SKILL.md。工具不下载远程包、不校验前置元数据、不执行脚本。请先审阅整个目录。
+- 安装拒绝覆盖，更新要求已有安装。跨助手复制可新增或更新。更新会替换完整目录，原有的本地修改和新版本未包含的文件也会移出。预览统计包括文件和子目录。源或目标变化后需重新预览，操作期间请关闭其它写入程序。
+- Codex 写入共享的 .agents/skills，卸载时可能影响 Cursor。Cursor 读技能时优先使用自己的目录。已有相同共享技能时，向 Cursor 复制可返回 `shared`，不重复安装。以 Cursor 为目标更新或卸载时只操作 .cursor/skills。
+- 更新或卸载前，旧目录会复制到 `~/.agent-shelf/skill-backup-*/技能名` 并校验，也可用 `AGENT_SHELF_HOME` 指定仓库外的私有目录。**恢复副本为明文**，不在 MCP 加密历史中。保存操作返回的路径，需要恢复时将它作为本地源目录，已卸载用 install，仍存在用 update。预览后确认。不会还原原始所有者、时间戳和全部权限。
+- 每个目录树限 512 个条目、16 MiB、16 层子目录。拒绝链接、特殊文件、.git、.env 及其点分变体、node_modules。其它隐藏文件可能一并复制。
 
 ## MCP 同步、预览与回滚
 

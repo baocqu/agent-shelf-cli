@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { scan, display } from './inventory.js'
 import { history } from './history.js'
 import { sync, rollback, SyncError } from './sync.js'
+import { skill, SkillError } from './skills.js'
 import { readFileSync } from 'node:fs'
 
 const usage = `agent-shelf [command] [--project DIR | --user] [--json]
@@ -16,7 +17,11 @@ const usage = `agent-shelf [command] [--project DIR | --user] [--json]
   unpack ID NEW_DIR    Decrypt into a new directory (passphrase on stdin)
   sync FROM TO NAME    Preview one MCP server (codex, claude, cursor)
   rollback ID          Preview undoing a sync (passphrase on stdin)
-  --apply TOKEN        Apply a preview with its token and passphrase on stdin
+  skill install CLIENT DIR     Install a local skill folder
+  skill update CLIENT DIR      Replace a matching skill folder
+  skill uninstall CLIENT NAME  Remove a native skill folder
+  skill copy FROM TO NAME      Install or update from another client
+  --apply TOKEN        Confirm a preview (only MCP writes need a piped passphrase)
   Default: current project. --user scans your home directory instead.
   --check exits 1 on diagnostics. Missing optional sources are normal.
   Reports include names. Review before sharing.`
@@ -27,6 +32,18 @@ function password() {
 }
 
 function format(command, result) {
+  if (command === 'skill') {
+    const { added, modified, removed } = result.changes
+    return [
+      (result.applied ? 'Applied' : 'Preview') + ' (' + result.scope + '): ' + result.change + ' ' + result.target,
+      'Entries: +' + added + ' ~' + modified + ' -' + removed,
+      ...result.notices,
+      !result.applied && ['update', 'uninstall'].includes(result.change) &&
+        'The entire folder will be replaced or removed. A plaintext recovery copy will be kept.',
+      result.backup && 'Recovery copy: ' + JSON.stringify(result.backup),
+      result.token && 'Review all skill files locally, then repeat with --apply ' + result.token
+    ].filter(Boolean).join('\n')
+  }
   if (command === 'sync' || command === 'rollback') {
     return [
       (result.applied ? 'Applied' : 'Preview') + ': ' + result.change + ' ' + (result.name ?? ''),
@@ -61,8 +78,8 @@ try {
     if (values.project === '' || (values.user && values.project !== undefined)) throw Error()
     const [command = 'scan', ...args] = positionals
     const lengths = { scan: 0, history: 0, snapshot: 0, backup: 0, diff: 2, unpack: 2, sync: 3, rollback: 1 }
-    if (values.apply !== undefined && !['sync', 'rollback'].includes(command)) throw Error()
-    if (lengths[command] !== args.length || (values.check && command !== 'scan')) throw Error()
+    if (values.apply !== undefined && !['sync', 'rollback', 'skill'].includes(command)) throw Error()
+    if ((command !== 'skill' && lengths[command] !== args.length) || (values.check && command !== 'scan')) throw Error()
     const root = values.user ? homedir() : resolve(values.project ?? '.')
     const scope = values.user ? 'user' : 'project'
     if (command === 'scan') {
@@ -73,6 +90,10 @@ try {
       const store = history(root, scope, process.env.AGENT_SHELF_HOME || undefined)
       let result
       switch (command) {
+        case 'skill':
+          message = 'Skill operation failed. Check directory access, linked paths and private backup storage.'
+          result = skill(root, scope, args, values.apply, process.env.AGENT_SHELF_HOME || undefined)
+          break
         case 'sync':
           message = 'Sync failed. Check scan diagnostics, passphrase, file formats and storage.'
           result = sync(root, scope, store, args, values.apply, password)
@@ -96,6 +117,6 @@ try {
     }
   }
 } catch (error) {
-  console.error(error instanceof SyncError ? error.message : message)
+  console.error(error instanceof SyncError || error instanceof SkillError ? error.message : message)
   process.exitCode = 2
 }
