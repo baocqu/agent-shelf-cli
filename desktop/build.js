@@ -56,7 +56,8 @@ try {
   run('tar.exe', ['-acf', archive, '-C', work, name])
   const check = join(work, '解压 test')
   mkdirSync(check)
-  run('tar.exe', ['-xf', archive, '-C', check])
+  // Windows tar can corrupt a Unicode -C argument on English runners.
+  run('tar.exe', ['-xf', archive], { cwd: check })
   const cwd = join(check, name)
   const marker = join(cwd, 'data/smoke.ok')
   const config = join(cwd, 'data/demo/.mcp.json')
