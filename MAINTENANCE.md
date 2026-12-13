@@ -2,6 +2,12 @@
 
 Project owner and initial maintainer: [baocqu](https://github.com/baocqu).
 
+## 2026-12-13 · v0.8.1 source · MCP sync previews
+
+- Reproduced an incomplete replacement preview during a maintainer review. Normalizing the destination before comparing fields hid removals such as `enabled` and `type`.
+- Kept the existing equivalence and write logic. The desktop, browser and CLI now show which file or entry will change and group field names without exposing values.
+- Added regression coverage for replacement, equivalent entries and adding a server to an existing file. Extended the packaged check to preview and cancel a demo sync in both languages.
+
 ## 2026-12-13 · [v0.8.0](https://github.com/baocqu/agent-shelf-cli/releases/tag/v0.8.0)
 
 - Distinguished executable discovery from workspace configuration. Added manual HTTP reachability checks with origin confirmation and stale target detection.

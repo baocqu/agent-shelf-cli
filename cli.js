@@ -51,7 +51,14 @@ function format(command, result) {
     return [
       (result.applied ? 'Applied' : 'Preview') + ': ' + result.change + ' ' + (result.name ?? ''),
       [result.source, result.target].filter(Boolean).join(' -> '),
-      result.fields?.length && 'Changed fields: ' + result.fields.join(', '),
+      result.targetAction && ({
+        create: 'Create the destination file.',
+        append: 'Add a server to the existing file.',
+        replace: 'Replace the entire matching server entry.',
+        none: 'No write needed.'
+      })[result.targetAction],
+      ...Object.entries(result.fieldChanges ?? {}).filter(([, keys]) => keys.length)
+        .map(([kind, keys]) => kind[0].toUpperCase() + kind.slice(1) + ' fields: ' + keys.join(', ')),
       result.backup && 'Backup: ' + result.backup,
       result.token && 'Review the source locally, then repeat with --apply ' + result.token + ' and a piped passphrase.'
     ].filter(Boolean).join('\n')

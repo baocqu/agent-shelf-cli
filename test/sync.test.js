@@ -41,6 +41,8 @@ for (const from of Object.keys(clients)) {
       const target = join(root, clients[to])
       const preview = plan(from, to)
       assert.equal(preview.change, 'add')
+      assert.equal(preview.targetAction, 'create')
+      assert.deepEqual(preview.fieldChanges.added, preview.fields)
       assert.doesNotMatch(JSON.stringify(preview), /PRIVATE/)
       assert.equal(existsSync(folder), false)
       assert.equal(existsSync(target), false)
@@ -58,6 +60,50 @@ for (const from of Object.keys(clients)) {
     })
   }
 }
+
+test('replacement describes every changed destination key without revealing values', t => {
+  const { root, write, plan } = setup(t)
+  write('claude', '{"mcpServers":{"docs":{"command":"PRIVATE_NEW"}}}')
+  const original = '{"mcpServers":{"docs":{"type":"stdio","enabled":true,"command":"PRIVATE_OLD","args":["PRIVATE_ARG"]}}}'
+  write('cursor', original)
+  const path = join(root, clients.cursor)
+  const preview = plan('claude', 'cursor')
+  assert.equal(preview.targetAction, 'replace')
+  assert.deepEqual(preview.fieldChanges, {
+    added: [], modified: ['command'], removed: ['type', 'enabled', 'args']
+  })
+  assert.deepEqual(preview.fields, ['type', 'enabled', 'command', 'args'])
+  assert.doesNotMatch(JSON.stringify(preview), /PRIVATE/)
+  assert.equal(readFileSync(path, 'utf8'), original)
+  const applied = plan('claude', 'cursor', preview.token)
+  assert.deepEqual(applied.fieldChanges, preview.fieldChanges)
+  assert.deepEqual(JSON.parse(readFileSync(path, 'utf8')).mcpServers.docs, { command: 'PRIVATE_NEW' })
+})
+
+test('equivalent entries keep optional fields without reporting removals', t => {
+  const { write, plan } = setup(t)
+  write('claude', '{"mcpServers":{"docs":{"command":"tool"}}}')
+  write('codex', '[mcp_servers.docs]\nenabled=true\ncommand="tool"')
+  const preview = plan('claude', 'codex')
+  assert.equal(preview.targetAction, 'none')
+  assert.deepEqual(preview.fieldChanges, { added: [], modified: [], removed: [] })
+  assert.equal(preview.token, undefined)
+})
+
+test('adding to an existing file shows the actual destination fields in CLI output', t => {
+  const { root, write, plan } = setup(t)
+  write('cursor', '{"mcpServers":{"docs":{"command":"PRIVATE"}}}')
+  write('claude', '{"mcpServers":{"other":{"command":"keep"}}}')
+  const preview = plan('cursor', 'claude')
+  assert.equal(preview.targetAction, 'append')
+  assert.deepEqual(preview.fieldChanges.added, ['type', 'command'])
+  const cli = spawnSync(process.execPath, [fileURLToPath(new URL('../cli.js', import.meta.url)),
+    'sync', 'cursor', 'claude', 'docs', '--project', root], { encoding: 'utf8' })
+  assert.equal(cli.status, 0, cli.stderr)
+  assert.match(cli.stdout, /Add a server to the existing file/)
+  assert.match(cli.stdout, /Added fields: type, command/)
+  assert.doesNotMatch(cli.stdout, /PRIVATE/)
+})
 
 test('CLI preserves unrelated JSON, restores exact bytes and rejects bad credentials', t => {
   const { root, write, run } = setup(t)

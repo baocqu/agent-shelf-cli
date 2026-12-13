@@ -137,6 +137,16 @@ async function start() {
     docs.querySelector('button:nth-of-type(2)').click()
     await wait(() => find('#fields select')?.textContent.includes('docs.example.org'))
     find('#cancel').click()
+    await wait(() => !find('#fields select'))
+    const sample = [...document.querySelectorAll('#list tbody tr')].find(row => row.textContent.includes('preview'))
+    sample.querySelector('button').click()
+    find('#submit').click()
+    await wait(() => find('.field-changes td:last-child')?.textContent === 'command')
+    const text = find('#fields').textContent
+    if (!text.includes('.cursor/mcp.json') || !text.includes('.codex/config.toml') || text.includes('demo-only')) {
+      throw Error('Unexpected sync preview')
+    }
+    find('#cancel').click()
   })()`)
   writeFileSync(join(data, 'smoke.ok'), initial + ' ' + next)
   win.close()

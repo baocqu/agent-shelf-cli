@@ -134,9 +134,20 @@ export function sync(root, scope, store, [from, to, name], apply, password) {
   const exists = Object.hasOwn(dest.servers, name)
   const old = exists ? convert(dest.servers[name], to) : null
   const change = !exists ? 'add' : isDeepStrictEqual(old, entry) ? 'unchanged' : 'replace'
-  const fields = [...new Set([...Object.keys(old ?? {}), ...Object.keys(entry)])]
-    .filter(k => !isDeepStrictEqual(old?.[k], entry[k]))
-  const plan = { scope, source, target, name, change, fields, applied: false }
+  // Normalization decides equivalence, but a replacement writes the whole entry.
+  // Compare against the actual destination so optional fields are accounted for.
+  const before = exists ? dest.servers[name] : {}
+  const after = change === 'unchanged' ? before : entry
+  const fieldChanges = { added: [], modified: [], removed: [] }
+  const fields = []
+  for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
+    if (isDeepStrictEqual(before[key], after[key])) continue
+    const kind = !Object.hasOwn(before, key) ? 'added' : !Object.hasOwn(after, key) ? 'removed' : 'modified'
+    fieldChanges[kind].push(key)
+    fields.push(key)
+  }
+  const targetAction = change === 'unchanged' ? 'none' : exists ? 'replace' : original ? 'append' : 'create'
+  const plan = { scope, source, target, name, change, fields, fieldChanges, targetAction, applied: false }
   if (change === 'unchanged') return plan
   const bytes = edit(dest, name, entry, original, to)
   const op = { source, target, input: digest(input), before: digest(original), after: digest(bytes) }

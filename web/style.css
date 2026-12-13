@@ -72,6 +72,9 @@ footer{justify-content:flex-end;margin-top:20px}
 #error:empty{display:none}
 #fields{overflow:auto}
 #fields td{min-width:0;white-space:normal;padding:10px;overflow-wrap:anywhere}
+.field-changes{margin-top:12px}
+.field-changes th{padding:8px 10px}
+.field-changes td:first-child{width:30%;color:var(--teal)}
 @media(max-width:940px){
 aside{position:static;width:auto;padding:14px 4%}.brand{margin:0 0 12px;font-size:19px}
 aside small,.foot{display:none}nav{display:flex;overflow:auto}nav button{padding:9px 12px}main{margin:0}

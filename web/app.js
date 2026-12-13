@@ -340,9 +340,23 @@ function confirmPlan(command, args, plan) {
     const result = await api(command, args, plan.token, pass?.value)
     await finish(t('已应用变更 · ') + result.target + (result.backup ? t(' · 备份 ') + result.backup : ''))
   })
-  note(args.join('  →  '))
+  if (command === 'sync') {
+    note(plan.name + ' · ' + clients[args[0]] + ' → ' + clients[args[1]])
+    note(t('来源文件 · ') + plan.source)
+  } else note(args.join('  →  '))
   note(t('目标文件或目录 · ') + plan.target)
-  if (plan.fields?.length) note(t('变化字段 · ') + plan.fields.join(', '))
+  if (command === 'sync') {
+    const summary = {
+      create: '将新建目标文件。',
+      append: '将在已有文件中新增服务，保留其他条目。',
+      replace: '将完整替换同名服务，保留其他条目。',
+      none: '配置等效，不会写入文件。'
+    }
+    note(t(summary[plan.targetAction]))
+    const rows = Object.entries(plan.fieldChanges).filter(([, keys]) => keys.length)
+      .map(([kind, keys]) => [changes[kind], keys.join(', ')])
+    if (rows.length) $('fields').append(grid([t('操作'), t('字段名')], rows, 'field-changes'))
+  }
   if (plan.changes) note(t('新增 ') + plan.changes.added + t(' · 修改 ') + plan.changes.modified + t(' · 移除 ') + plan.changes.removed)
   for (const warning of plan.notices ?? []) note(warning.startsWith('The shared directory')
     ? t('共享目录中的变更也会影响 Cursor。') : t('Cursor 还能在另一个目录中看到同名技能。'))
