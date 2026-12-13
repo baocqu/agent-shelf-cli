@@ -2,6 +2,11 @@
 
 Project owner and initial maintainer: [baocqu](https://github.com/baocqu).
 
+## 2026-12-13 · Desktop walkthrough and user feedback
+
+- Captured the v0.7.0 desktop inventory and MCP preview in both languages using a separate demo folder.
+- Updated both guides with a preview-and-cancel exercise and added bilingual [bug reports](https://github.com/baocqu/agent-shelf-cli/issues/new?template=bug_report.md) and [feedback](https://github.com/baocqu/agent-shelf-cli/issues/new?template=feedback.md).
+
 ## 2026-12-13 · [v0.7.0](https://github.com/baocqu/agent-shelf-cli/releases/tag/v0.7.0)
 
 - Prepared the Windows x64 portable ZIP with a SHA-256 file and bilingual migration instructions.

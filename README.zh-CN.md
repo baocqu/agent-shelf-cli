@@ -1,20 +1,42 @@
-# Agent Shelf · AI 编程助手配置清单
+# Agent Shelf
 
-[English](README.md) · [版本下载](https://github.com/baocqu/agent-shelf-cli/releases) · [维护记录](MAINTENANCE.md)
+[English](README.md) · [Windows x64 免安装包](https://github.com/baocqu/agent-shelf-cli/releases/download/v0.7.0/Agent-Shelf-Desktop-v0.7.0-win-x64.zip) · [发布说明](https://github.com/baocqu/agent-shelf-cli/releases/latest) · [报告问题](https://github.com/baocqu/agent-shelf-cli/issues/new?template=bug_report.md) · [使用反馈与建议](https://github.com/baocqu/agent-shelf-cli/issues/new?template=feedback.md)
 
-统一管理 Codex、Claude Code 和 Cursor 的 MCP 服务与本地 Skills。可在不同项目间切换，预览后再确认变更。
+在同一个窗口对比 **Codex、Claude Code 和 Cursor** 的 MCP 服务与 Skills。找出哪款助手缺少配置，预览要写入的文件和字段，再决定是否同步。加密备份保存在本机。
 
-![Agent Shelf 示例面板，展示三个 MCP 服务和一个共享技能](docs/dashboard.png)
+[![持续集成](https://github.com/baocqu/agent-shelf-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/baocqu/agent-shelf-cli/actions/workflows/ci.yml) · [MIT 许可证](LICENSE) · [维护记录](MAINTENANCE.md)
 
-## Windows x64 免安装桌面版 v0.7.0
+![桌面版总览，横向对比三款助手的三个 MCP 服务和一个共享技能](docs/desktop-zh-CN.png)
 
-下载 [桌面版 ZIP](https://github.com/baocqu/agent-shelf-cli/releases/download/v0.7.0/Agent-Shelf-Desktop-v0.7.0-win-x64.zip) 和 [SHA-256 校验文件](https://github.com/baocqu/agent-shelf-cli/releases/download/v0.7.0/Agent-Shelf-Desktop-v0.7.0-win-x64.zip.sha256)。用 PowerShell 运行 `Get-FileHash *.zip` 核对校验值。完整解压到可写目录，双击 **Agent Shelf.exe**。无需安装 Node.js，程序尚未签名。
+## Windows x64 快速上手
 
-每次启动都打开演示项目并恢复上次的界面语言。通过 Agent Shelf 菜单缩放、刷新，或按 Ctrl+Shift+D 打开私有的 `data` 目录。对真实环境确认变更会修改实际文件。升级时先退出程序并备份 `data`，在首次启动前将其复制到新版可执行文件旁。项目登记使用绝对路径。
+1. 下载 [v0.7.0 免安装 ZIP](https://github.com/baocqu/agent-shelf-cli/releases/download/v0.7.0/Agent-Shelf-Desktop-v0.7.0-win-x64.zip) 和 [校验文件](https://github.com/baocqu/agent-shelf-cli/releases/download/v0.7.0/Agent-Shelf-Desktop-v0.7.0-win-x64.zip.sha256)。在下载目录用 PowerShell 运行 `Get-FileHash .\Agent-Shelf-Desktop-v0.7.0-win-x64.zip`，核对 SHA-256。程序尚未签名。
+2. 将文件**完整解压**到可写目录，双击 **Agent Shelf.exe**，无需安装 Node.js。若界面为英文，点击顶部的「中文」。
+3. 确认当前是「启动项目」。初次打开会看到 3 个 MCP 服务和 1 个 Skill。横线表示未找到对应配置。清单无法判断服务是否在线。
 
-在 Windows x64 的干净 Git 工作区依次运行 `npm ci --ignore-scripts` 和 `npm run desktop:build`。构建会校验 Electron 45.7.0，使用 Git 已提交的演示文件，解压并两次启动验证后输出至 `dist`。可用 `ELECTRON_ZIP` 指向已缓存的运行时压缩包。
+使用 macOS、Linux 或命令行？请看[从源码运行](#从源码运行)。
 
-## v0.6.0 一键启动与环境管理
+## 练习一次同步预览
+
+1. 在「总览」里搜索 `preview`。演示项目中只有 Cursor 配置了这个服务。点击该行的「同步」。
+2. 来源助手选 **Cursor**，目标助手选 **Codex**，点击「预览变更」。
+3. 核对目标文件 `.codex/config.toml` 和变化字段 `command`，点击「取消」后刷新。Codex 一栏仍是横线，配置没有被改动。
+
+![从 Cursor 向 Codex 新增演示服务时的确认窗口，显示目标文件与变化字段](docs/preview-zh-CN.png)
+
+### 切换到自己的项目
+
+选择「管理环境 → 添加项目环境」，输入名称和已有项目的绝对路径。先确认当前路径，点击「保存快照」方便日后比较清单。实际同步 MCP 时请核对来源配置，妥善保管备份口令。在「历史与备份」中回滚同步时需要原口令。
+
+桌面版会记住界面语言，每次启动都先打开演示项目。按 **Ctrl+Shift+D** 打开私有的 `data` 目录。升级前请先退出程序并备份该目录，首次启动新版前将它复制到新版程序旁。项目登记使用绝对路径。
+
+### 获取帮助或提出建议
+
+[搜索已有问题](https://github.com/baocqu/agent-shelf-cli/issues) · [报告故障](https://github.com/baocqu/agent-shelf-cli/issues/new?template=bug_report.md) · [分享使用体验或功能建议](https://github.com/baocqu/agent-shelf-cli/issues/new?template=feedback.md)
+
+GitHub Issue 公开可见，欢迎使用中文或英文。请用演示数据复现问题，移除个人路径、面板链接、凭据和真实配置。
+
+## 从源码运行
 
 请安装 Node.js 22 或更高版本及 npm。在可信的源码目录中，Windows 双击 **start.cmd**，macOS 打开 **start.command**。Linux 或解压后丢失可执行权限时，执行 `sh start.command`。依赖缺失时，脚本会运行 `npm ci --ignore-scripts`，首次使用需要联网安装依赖，并会重建本项目的 node_modules。安装后也可直接运行 `npm start`。
 
@@ -38,7 +60,7 @@ npm run demo
 node cli.js dashboard --project examples/demo
 ```
 
-打开终端最后输出的私有链接。搜索 **preview**，点击「同步」，查看变更预览后点击「取消」。此流程使用虚构配置，不会修改个人助手设置。按 Ctrl+C 停止面板。
+打开终端最后输出的私有链接。搜索 **preview**，点击「同步 → 预览变更」，核对后点击「取消」。此流程使用虚构配置，不会修改个人助手设置。按 Ctrl+C 停止面板。
 
 - 运行 `node cli.js --project examples/demo` 查看示例，可替换为自己的项目根目录。
 - 运行 `node cli.js --user` 单独检查用户主目录。默认只检查当前目录。
@@ -139,3 +161,7 @@ unset phrase
 默认存放于 `~/.agent-shelf`，按项目真实路径和范围隔离。移动项目会改变历史标识。可用 `AGENT_SHELF_HOME` 指定仓库外的私有存储目录。请检查系统访问权限，特别是 Windows 文件夹权限。历史不会自动过期，也不会自动异地备份。
 
 [维护记录](MAINTENANCE.md) · [贡献指南](CONTRIBUTING.md) · [MIT 许可证](LICENSE)
+
+## 构建 Windows 桌面版
+
+在 Windows x64 的干净 Git 工作区依次运行 `npm ci --ignore-scripts` 和 `npm run desktop:build`。构建会校验 Electron 45.7.0，使用 Git 已提交的演示文件，解压并两次启动验证后输出至 `dist`。可用 `ELECTRON_ZIP` 指向已缓存的运行时压缩包。

@@ -1,20 +1,42 @@
 # Agent Shelf
 
-[中文指南](README.zh-CN.md) · [Releases](https://github.com/baocqu/agent-shelf-cli/releases) · [Maintenance log](MAINTENANCE.md) · [CI](https://github.com/baocqu/agent-shelf-cli/actions)
+[简体中文](README.zh-CN.md) · [Windows x64 ZIP](https://github.com/baocqu/agent-shelf-cli/releases/download/v0.7.0/Agent-Shelf-Desktop-v0.7.0-win-x64.zip) · [Releases](https://github.com/baocqu/agent-shelf-cli/releases/latest) · [Report a bug](https://github.com/baocqu/agent-shelf-cli/issues/new?template=bug_report.md) · [Give feedback](https://github.com/baocqu/agent-shelf-cli/issues/new?template=feedback.md)
 
-Manage local skills and MCP servers across **Codex, Claude Code and Cursor**. Preview a change before applying it.
+Compare MCP servers and local skills across **Codex, Claude Code and Cursor**. See which assistant is missing a server, preview the fields that would change and keep encrypted backups on your machine.
 
-![Agent Shelf dashboard comparing three sample MCP servers and a shared skill](docs/dashboard-en.png)
+[![CI](https://github.com/baocqu/agent-shelf-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/baocqu/agent-shelf-cli/actions/workflows/ci.yml) · [MIT license](LICENSE) · [Maintenance log](MAINTENANCE.md)
 
-## Windows x64 portable desktop v0.7.0
+![Agent Shelf desktop showing three MCP servers and a shared skill across three assistants](docs/desktop-en.png)
 
-Download the [desktop ZIP](https://github.com/baocqu/agent-shelf-cli/releases/download/v0.7.0/Agent-Shelf-Desktop-v0.7.0-win-x64.zip) and [SHA-256 checksum](https://github.com/baocqu/agent-shelf-cli/releases/download/v0.7.0/Agent-Shelf-Desktop-v0.7.0-win-x64.zip.sha256). Compare with PowerShell `Get-FileHash *.zip`. Extract all files to a writable folder and open **Agent Shelf.exe**. No Node.js installation is needed. The executable is unsigned.
+## Start on Windows x64
 
-Each launch opens the demo and restores your language. Use the Agent Shelf menu for zoom and reload, or press Ctrl+Shift+D to open the private `data` folder. Applying changes to real projects modifies files. To upgrade, quit, back up `data` and copy it beside the new executable before first launch. Registered paths are absolute.
+1. Download the [v0.7.0 desktop ZIP](https://github.com/baocqu/agent-shelf-cli/releases/download/v0.7.0/Agent-Shelf-Desktop-v0.7.0-win-x64.zip) and [checksum](https://github.com/baocqu/agent-shelf-cli/releases/download/v0.7.0/Agent-Shelf-Desktop-v0.7.0-win-x64.zip.sha256). In the download folder run `Get-FileHash .\Agent-Shelf-Desktop-v0.7.0-win-x64.zip` in PowerShell and compare the SHA-256 values. The app is unsigned.
+2. Extract **all files** to a writable folder. Open **Agent Shelf.exe**. No Node.js installation is needed. Click **English** if the window opens in Chinese.
+3. Check **Startup project**. A fresh demo lists three MCP servers and one skill. A dash means an entry is missing. The inventory cannot tell you whether a server is online.
 
-To build from a clean Windows x64 Git checkout, run `npm ci --ignore-scripts` and `npm run desktop:build`. The build verifies Electron 45.7.0, uses committed demo files, and tests the extracted app twice before writing to `dist`. Set `ELECTRON_ZIP` to a cached runtime archive for offline packaging.
+Using macOS, Linux or a terminal? [Run from source](#run-from-source).
 
-## One-click launch and environments (v0.6.0)
+## Try a sync without changing configuration
+
+1. In **Overview**, search for `preview`. Only Cursor has this sample server. Click **Sync** on its row.
+2. Choose **Cursor** as the source and **Codex** as the destination. Click **Preview changes**.
+3. Check the proposed addition to `.codex/config.toml`. The changed field is `command`. Click **Cancel** and refresh. The Codex column still shows a dash.
+
+![Preview of adding the Cursor sample server to Codex before confirmation](docs/preview-en.png)
+
+### Move to your project
+
+Choose **Environments → Add project** and enter a name and an existing absolute directory path. Check the selected path. Use **Save snapshot** to compare inventories later. To apply a supported MCP sync, review the source and keep the backup passphrase safe. You need it to roll back from **History & backups**.
+
+The desktop app remembers the language and opens the demo on every launch. Press **Ctrl+Shift+D** to locate the private `data` folder. To upgrade, quit, back up that folder and copy it beside the new executable before first launch. Registered paths are absolute.
+
+### Get help or suggest a change
+
+[Search issues](https://github.com/baocqu/agent-shelf-cli/issues) · [Report a bug](https://github.com/baocqu/agent-shelf-cli/issues/new?template=bug_report.md) · [Share a use case or suggestion](https://github.com/baocqu/agent-shelf-cli/issues/new?template=feedback.md)
+
+Issues are public. Use demo data and remove personal paths, dashboard links, credentials and real configurations. English and Chinese are welcome.
+
+## Run from source
 
 Install Node.js 22+ with npm, then use a trusted checkout or extracted source archive. On Windows double-click **start.cmd**. On macOS open **start.command**. On Linux or if the archive lost executable permissions, run `sh start.command`. The scripts run `npm ci --ignore-scripts` if dependencies are missing, which requires registry access on first use and replaces the local node_modules directory. After installation, `npm start` works on all three platforms.
 
@@ -36,7 +58,7 @@ npm run demo
 node cli.js dashboard --project examples/demo
 ```
 
-Open the private URL printed by the last command. Try searching for **preview**, select **同步** and inspect the proposed fields, then cancel with **取消**. This uses synthetic data. Stop the dashboard with Ctrl+C. The CLI demo prints the same inventory.
+Open the private URL printed by the last command. Try searching for **preview**, select **Sync → Preview changes**, then **Cancel**. This uses synthetic data. Stop the dashboard with Ctrl+C. The CLI demo prints the same inventory.
 
 ```text
 Type   Name     Codex     Claude Code  Cursor
@@ -156,3 +178,7 @@ Exit 0 means success. With `scan --check`, diagnostics return 1. Invalid argumen
 ## Contribute
 
 Run `npm test` and `npm run demo`. Include synthetic fixtures and expected behavior with parser changes. Never post real configuration files. See [contributing](CONTRIBUTING.md). Independent community tool under the [MIT license](LICENSE).
+
+## Build the Windows desktop
+
+To build from a clean Windows x64 Git checkout, run `npm ci --ignore-scripts` and `npm run desktop:build`. The build verifies Electron 45.7.0, uses committed demo files, and tests the extracted app twice before writing to `dist`. Set `ELECTRON_ZIP` to a cached runtime archive for offline packaging.
