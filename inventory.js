@@ -7,7 +7,7 @@ const object = x => !!x && typeof x === 'object' && !Array.isArray(x)
 const limit = 4 * 1024 * 1024
 
 // Only follow the explicitly chosen root. Never traverse linked descendants.
-function inspect(root, relative) {
+export function inspect(root, relative) {
   let path = root
   let stat
   for (const part of relative.split('/')) {

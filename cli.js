@@ -4,6 +4,7 @@ import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import { scan, display } from './inventory.js'
 import { history } from './history.js'
+import { sync, rollback, SyncError } from './sync.js'
 import { readFileSync } from 'node:fs'
 
 const usage = `agent-shelf [command] [--project DIR | --user] [--json]
@@ -13,6 +14,9 @@ const usage = `agent-shelf [command] [--project DIR | --user] [--json]
   history              List saved IDs, newest first
   diff OLD NEW         Compare two saved IDs
   unpack ID NEW_DIR    Decrypt into a new directory (passphrase on stdin)
+  sync FROM TO NAME    Preview one MCP server (codex, claude, cursor)
+  rollback ID          Preview undoing a sync (passphrase on stdin)
+  --apply TOKEN        Apply a preview with its token and passphrase on stdin
   Default: current project. --user scans your home directory instead.
   --check exits 1 on diagnostics. Missing optional sources are normal.
   Reports include names. Review before sharing.`
@@ -23,8 +27,17 @@ function password() {
 }
 
 function format(command, result) {
+  if (command === 'sync' || command === 'rollback') {
+    return [
+      (result.applied ? 'Applied' : 'Preview') + ': ' + result.change + ' ' + (result.name ?? ''),
+      [result.source, result.target].filter(Boolean).join(' -> '),
+      result.fields?.length && 'Changed fields: ' + result.fields.join(', '),
+      result.backup && 'Backup: ' + result.backup,
+      result.token && 'Review the source locally, then repeat with --apply ' + result.token + ' and a piped passphrase.'
+    ].filter(Boolean).join('\n')
+  }
   if (command === 'history') return result.map(row =>
-    [row.id, row.created, row.backedUp ? 'backup' : 'snapshot', row.count + ' entries'].join('  ')
+    [row.id, row.created, row.sync ? 'sync backup' : row.backedUp ? 'backup' : 'snapshot', row.count + ' entries'].join('  ')
   ).join('\n') || 'No history.'
   if (command === 'diff') return result.map(row =>
     [row.change, row.kind, row.name, row.client, row.client && ((row.from ?? '-') + ' -> ' + (row.to ?? '-'))]
@@ -38,6 +51,7 @@ let message = 'Check arguments and directory access.\n' + usage
 try {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
     project: { type: 'string' }, user: { type: 'boolean' },
+    apply: { type: 'string' },
     json: { type: 'boolean' }, check: { type: 'boolean' },
     help: { type: 'boolean', short: 'h' }
   } })
@@ -46,7 +60,8 @@ try {
   } else {
     if (values.project === '' || (values.user && values.project !== undefined)) throw Error()
     const [command = 'scan', ...args] = positionals
-    const lengths = { scan: 0, history: 0, snapshot: 0, backup: 0, diff: 2, unpack: 2 }
+    const lengths = { scan: 0, history: 0, snapshot: 0, backup: 0, diff: 2, unpack: 2, sync: 3, rollback: 1 }
+    if (values.apply !== undefined && !['sync', 'rollback'].includes(command)) throw Error()
     if (lengths[command] !== args.length || (values.check && command !== 'scan')) throw Error()
     const root = values.user ? homedir() : resolve(values.project ?? '.')
     const scope = values.user ? 'user' : 'project'
@@ -58,6 +73,14 @@ try {
       const store = history(root, scope, process.env.AGENT_SHELF_HOME || undefined)
       let result
       switch (command) {
+        case 'sync':
+          message = 'Sync failed. Check scan diagnostics, passphrase, file formats and storage.'
+          result = sync(root, scope, store, args, values.apply, password)
+          break
+        case 'rollback':
+          message = 'Rollback failed. Check sync backup ID, file access and piped passphrase.'
+          result = rollback(root, store, args[0], values.apply, password)
+          break
         case 'history': result = store.list(); break
         case 'diff': result = store.diff(...args); break
         case 'snapshot':
@@ -72,7 +95,7 @@ try {
       console.log(values.json ? JSON.stringify(result, null, 2) : format(command, result))
     }
   }
-} catch {
-  console.error(message)
+} catch (error) {
+  console.error(error instanceof SyncError ? error.message : message)
   process.exitCode = 2
 }

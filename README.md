@@ -2,7 +2,7 @@
 
 [中文指南](README.zh-CN.md) · [Maintenance log](MAINTENANCE.md) · [CI](https://github.com/baocqu/agent-shelf-cli/actions)
 
-Compare MCP servers and skill folders across **Codex, Claude Code and Cursor** in one local, read-only view. Spot a disabled Codex server or a missing skill before switching editors.
+Compare MCP servers and skill folders across **Codex, Claude Code and Cursor**. Scan locally, preview one MCP change, then opt in to sync or rollback.
 
 ## Try the fixture
 
@@ -40,6 +40,29 @@ The default root is the current directory. Use one scope at a time. A dash indic
 | [Cursor](https://cursor.com/guides/coding-agent-mcp) | .cursor/mcp.json | .cursor/mcp.json | [.cursor/skills and .agents/skills](https://cursor.com/docs/skills) |
 
 Reads top-level `mcp_servers` in TOML and `mcpServers` in strict JSON. Classifies command and URL transports. Skills use immediate folder names containing a regular SKILL.md. Only these paths are covered. No ancestor search, custom home overrides, plugin discovery, nested Claude project settings, policy resolution or skill frontmatter validation.
+
+## Sync one MCP server (v0.3.0)
+
+Use `sync FROM TO NAME` with two different clients from `codex`, `claude`, `cursor`. Stay in the same project or use `--user` throughout. Preview is read-only. The following Bash or Git Bash example uses a **disposable copy** of the synthetic demo.
+
+```bash
+demo=$(mktemp -d)
+cp -R examples/demo/. "$demo/"
+node cli.js sync cursor codex preview --project "$demo"
+# Inspect the source first. Replace TOKEN with the preview token.
+read -rs -p "Backup passphrase: " phrase
+printf '%s' "$phrase" | node cli.js sync cursor codex preview --project "$demo" --apply TOKEN
+node cli.js history --project "$demo"
+# Replace ID with the sync backup ID, then UNDO_TOKEN with the rollback preview token.
+printf '%s' "$phrase" | node cli.js rollback ID --project "$demo"
+printf '%s' "$phrase" | node cli.js rollback ID --project "$demo" --apply UNDO_TOKEN
+unset phrase
+```
+
+- The preview reports add, replace or unchanged and changed field names. Values are hidden. Read the source locally before confirming. A client may execute a copied command or contact its URL. Do not sync untrusted definitions or arguments containing credentials.
+- Supports plain stdio commands with optional string arguments and HTTP(S) URLs. Names use letters, digits, underscores and hyphens. Disabled entries, env, headers, interpolation, URL credentials or queries, unsupported options and complex TOML replacements require manual review. Only standard unquoted and uncommented TOML server sections can be replaced.
+- A token binds the root, scope, selection and file contents. Applying a change requires a clean scan and a piped passphrase. The tool saves an encrypted pre-change backup before writing one target. Identical entries do nothing. Close other editors and clients during writes. The tool checks for changes but cannot lock out external writers.
+- Rollback authenticates the backup and checks that the target still matches the applied bytes. It restores the original bytes or removes the file it created. It leaves other files alone. A newly created parent directory may remain. File permissions and timestamps are not restored. If the target has changed, unpack to a new folder for manual comparison. Use `--json` for structured output.
 
 ## Local history and backups (v0.2.0)
 

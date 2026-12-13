@@ -41,7 +41,7 @@ export function history(root, scope, store = join(homedir(), '.agent-shelf')) {
     return true
   }
 
-  function save(password = null) {
+  function save(password = null, operation = null) {
     const files = {}
     const report = scan(root, scope, files)
     if (report.issues.length) throw Error('Resolve scan diagnostics before saving.')
@@ -51,7 +51,13 @@ export function history(root, scope, store = join(homedir(), '.agent-shelf')) {
     const id = created.replace(/\D/g, '') + '-' + randomBytes(6).toString('hex')
     const digests = Object.fromEntries(Object.entries(files).map(([file, bytes]) => [file, hash(bytes)]))
     const summary = { id, created, scope, backedUp, count: report.items.length }
-    const encrypted = backedUp ? seal(files, password, namespace + id) : undefined
+    if (operation) {
+      const { source, target, before, input, after } = operation
+      if (!backedUp || digests[target] !== before || digests[source] !== input) throw Error('Stale plan.')
+      summary.sync = { target, after }
+    }
+    const context = namespace + id + (summary.sync ? JSON.stringify(summary.sync) : '')
+    const encrypted = backedUp ? seal(files, password, context) : undefined
     const record = { version: 1, summary, items: report.items, digests, encrypted }
     const serialized = JSON.stringify(record)
     if (Buffer.byteLength(serialized) > 64 * 1024 * 1024) throw Error('Snapshot too large.')
@@ -78,14 +84,26 @@ export function history(root, scope, store = join(homedir(), '.agent-shelf')) {
       .sort().reverse().map(id => load(id).summary)
   }
 
-  function unpack(id, target, password) {
-    const box = load(id).encrypted
+  function decrypt(id, password) {
+    const { encrypted: box, summary } = load(id)
     if (!box) throw Error('Snapshot has no backup.')
     const cipher = createDecipheriv('aes-256-gcm', key(password, decode(box.salt)), decode(box.iv), { authTagLength: 16 })
-    cipher.setAAD(Buffer.from(namespace + id))
+    cipher.setAAD(Buffer.from(namespace + id + (summary.sync ? JSON.stringify(summary.sync) : '')))
     cipher.setAuthTag(decode(box.tag))
     const files = JSON.parse(Buffer.concat([cipher.update(decode(box.data)), cipher.final()]).toString())
     if (!files.every(([file]) => sources(scope).includes(file))) throw Error('Unexpected path.')
+    return { files, sync: summary.sync }
+  }
+
+  function rollbackData(id, password) {
+    const { files, sync } = decrypt(id, password)
+    if (!sync || !sources(scope).includes(sync.target)) throw Error('Not a sync backup.')
+    const prior = files.find(([file]) => file === sync.target)
+    return { ...sync, prior: prior ? decode(prior[1]) : null }
+  }
+
+  function unpack(id, target, password) {
+    const { files } = decrypt(id, password)
     // Authenticate first. Never merge with an existing destination or live configuration.
     mkdirSync(target, { mode: 0o700 })
     for (const [file, content] of files) {
@@ -96,7 +114,7 @@ export function history(root, scope, store = join(homedir(), '.agent-shelf')) {
     return { id, files: files.map(([file]) => file) }
   }
 
-  return { save, list, unpack, diff: (from, to) => compare(load(from), load(to)) }
+  return { save, list, unpack, rollbackData, diff: (from, to) => compare(load(from), load(to)) }
 }
 
 function compare(before, after) {

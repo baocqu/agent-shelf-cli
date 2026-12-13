@@ -2,6 +2,13 @@
 
 Project owner and initial maintainer: [baocqu](https://github.com/baocqu).
 
+## 2026-12-13 · v0.3.0
+
+- Added single-server MCP sync in all six directions between Codex, Claude Code and Cursor. Preview lists changed fields without printing values. Nonportable entries are rejected.
+- Bound confirmation tokens to the selected scope and input files. Added encrypted pre-change backups and target-only rollback with drift checks. Kept v0.2.0 backup support.
+- Added ten tests for conversion, repeated execution, missing targets, rollback, wrong passwords, unsupported settings and stale previews. All 26 local tests passed on Windows with synthetic fixtures.
+- Updated both guides and used OpenAI Codex for development and testing. [CI history](https://github.com/baocqu/agent-shelf-cli/actions/workflows/ci.yml)
+
 ## 2026-12-13 · v0.2.0
 
 - Added local snapshots, scoped history and offline comparisons by file and client. File-only changes are visible without printing configuration values.
@@ -21,6 +28,6 @@ Project owner and initial maintainer: [baocqu](https://github.com/baocqu).
 
 1. Collect examples of missing configuration layouts using synthetic fixtures.
 2. Explore retention preferences for local history.
-3. Evaluate opt-in changes with previews and rollback before introducing writes.
+3. Gather reproducible examples of additional portable MCP settings.
 
 Record future maintenance with links to issues, reviews, commits and releases. Keep personal application notes outside this repository.
