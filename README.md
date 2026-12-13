@@ -23,6 +23,21 @@ MCP    preview  -         -            command
 Skill  review   present   present      present
 ```
 
+## Local dashboard (v0.5.0)
+
+Run one command, then open the complete private URL printed in the terminal. Use a disposable project for experiments. The sample project lives in this checkout and applying changes there modifies tracked fixtures.
+
+```sh
+node cli.js dashboard --project /path/to/project
+node cli.js dashboard --user
+```
+
+The dashboard uses a Chinese interface. **总览** shows inventory, search and diagnostics. **MCP 服务** previews synchronization. **Skills** manages local folders. **历史与备份** compares two records, extracts backups and previews sync rollback. The top actions save a snapshot or encrypted backup. Use absolute paths on the machine running Agent Shelf for skill imports and extraction. Enter passphrases in the dialog, never in a URL.
+
+The Node process listens on a random IPv4 loopback port. Each launch has its own access link and fixed project or home scope. Treat the link like a password. Anyone with the link and local access can make changes. Do not forward the port, share the URL or run on an untrusted machine. Ctrl+C stops the server and invalidates the link. Closing a browser tab alone leaves it running.
+
+Scan and preview do not write. Inspect source files locally before confirming changes. The dashboard uses the same filesystem operations as the CLI, including plaintext skill recovery copies. **导出 JSON** downloads the full inventory, including names, without the absolute root path. The regular CLI remains available for automation.
+
 ## Inspect a scope
 
 ```sh

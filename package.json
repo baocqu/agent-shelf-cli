@@ -1,7 +1,7 @@
 {
   "name": "agent-shelf-cli",
-  "version": "0.4.0",
-  "description": "Manage local skills and sync MCP servers across Codex, Claude Code and Cursor.",
+  "version": "0.5.0",
+  "description": "Local dashboard and CLI for skills and MCP servers across Codex, Claude Code and Cursor.",
   "type": "module",
   "license": "MIT",
   "private": true,

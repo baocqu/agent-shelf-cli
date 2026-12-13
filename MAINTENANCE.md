@@ -2,6 +2,13 @@
 
 Project owner and initial maintainer: [baocqu](https://github.com/baocqu).
 
+## 2026-12-13 · v0.5.0
+
+- Added a locally served Chinese dashboard for inventory search, diagnostics, JSON export, snapshot comparison, backup and extraction, MCP sync and rollback, and skill management. The launch command selects a single project or user scope.
+- Reused the existing operations and content-bound previews. The dashboard listens only on IPv4 loopback, with a fresh private link for each launch. No frontend build step or additional runtime dependency is required.
+- Added four HTTP integration tests. Verified desktop and mobile layouts in Chrome with a disposable project, including saving snapshots, cancelling an MCP preview, confirming a skill removal and comparing the resulting records.
+- Updated both guides. Developed and tested with OpenAI Codex assistance. [CI history](https://github.com/baocqu/agent-shelf-cli/actions/workflows/ci.yml)
+
 ## 2026-12-13 · v0.4.0
 
 - Implemented local skill install, update, uninstall and cross-client copy with content-bound previews. Added Cursor shared-folder handling and verified plaintext recovery copies before replacement or removal.

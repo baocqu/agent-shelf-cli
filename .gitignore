@@ -6,3 +6,5 @@ reports/
 .agent-shelf/
 *.shelf.json
 .DS_Store
+.playwright-cli/
+output/playwright/

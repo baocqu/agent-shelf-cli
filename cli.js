@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs'
 
 const usage = `agent-shelf [command] [--project DIR | --user] [--json]
   scan [--check]       Show the inventory (default)
+  dashboard            Start a local browser dashboard (Ctrl+C to stop)
   snapshot             Save inventory and configuration hashes
   backup               Save snapshot plus encrypted configs (passphrase on stdin)
   history              List saved IDs, newest first
@@ -77,12 +78,16 @@ try {
   } else {
     if (values.project === '' || (values.user && values.project !== undefined)) throw Error()
     const [command = 'scan', ...args] = positionals
-    const lengths = { scan: 0, history: 0, snapshot: 0, backup: 0, diff: 2, unpack: 2, sync: 3, rollback: 1 }
+    const lengths = { dashboard: 0, scan: 0, history: 0, snapshot: 0, backup: 0, diff: 2, unpack: 2, sync: 3, rollback: 1 }
     if (values.apply !== undefined && !['sync', 'rollback', 'skill'].includes(command)) throw Error()
     if ((command !== 'skill' && lengths[command] !== args.length) || (values.check && command !== 'scan')) throw Error()
     const root = values.user ? homedir() : resolve(values.project ?? '.')
     const scope = values.user ? 'user' : 'project'
-    if (command === 'scan') {
+    if (command === 'dashboard') {
+      const { dashboard } = await import('./dashboard.js')
+      const { url } = await dashboard(root, scope, process.env.AGENT_SHELF_HOME || undefined)
+      console.log(values.json ? JSON.stringify({ url }) : 'Open privately in your browser (Ctrl+C to stop):\n' + url)
+    } else if (command === 'scan') {
       const report = scan(root, scope)
       console.log(values.json ? JSON.stringify(report, null, 2) : display(report))
       if (values.check && report.issues.length) process.exitCode = 1

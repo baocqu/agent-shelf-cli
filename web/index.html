@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Shelf · 本地控制台</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<aside>
+  <div class="brand"><svg width="32" height="34" viewBox="0 0 32 34" aria-hidden="true">
+    <path fill="#81e5cb" d="M1 8 16 0 31 8 16 16Z"/>
+    <path fill="#45c6ac" d="M1 13 16 21 31 13V19L16 27 1 19Z"/>
+    <path fill="#399786" d="M1 22 16 30 31 22V26L16 34 1 26Z"/>
+  </svg>Agent Shelf</div>
+  <small>工作空间</small>
+  <nav aria-label="控制台">
+    <button data-page="all" aria-current="page"><svg><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>总览</button>
+    <button data-page="MCP"><svg><path d="M8 3v5m8-5v5M5 8h14v3a7 7 0 0 1-14 0zM12 18v4"/></svg>MCP 服务</button>
+    <button data-page="Skill"><svg><path d="m12 2 2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8Z"/></svg>Skills</button>
+    <button data-page="history"><svg><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2"/></svg>历史与备份</button>
+  </nav>
+  <div class="foot"><b>●</b> 本机运行 <span>v0.5.0</span></div>
+</aside>
+<main>
+  <header><div id="scope"></div><button id="export" disabled>导出 JSON</button><button id="refresh"><svg><path d="M20 10a8 8 0 1 0-1 7m1-13v6h-6"/></svg>刷新</button></header>
+  <div class="content">
+    <section class="heading"><div><small>AGENT SHELF &nbsp; / &nbsp; LOCAL</small><h1>工作空间总览</h1></div>
+      <div class="actions"><button id="backup">加密备份</button><button id="snapshot" class="primary">＋ 保存快照</button></div>
+    </section>
+    <div role="status" id="status" hidden></div>
+    <div id="stats">
+      <button data-page="MCP"><span>MCP 服务</span><strong id="mcp">—</strong><svg viewBox="0 0 100 80"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M16 55 49 18 83 55Z"/><path d="M16 55 49 42 83 55M49 42V18"/><g fill="#fff" stroke-width="4"><circle cx="16" cy="55" r="8"/><circle cx="49" cy="18" r="8"/><circle cx="83" cy="55" r="8"/></g><circle fill="currentColor" cx="49" cy="42" r="5"/></g></svg></button>
+      <button data-page="Skill"><span>Skills</span><strong id="skills">—</strong><svg viewBox="0 0 100 80"><path fill="currentColor" d="m46 6 9 25 25 9-25 9-9 25-9-25-25-9 25-9Z"/><path fill="currentColor" opacity=".5" d="m78 4 4 11 11 4-11 4-4 11-4-11-11-4 11-4Z"/></svg></button>
+      <button data-page="history"><span>历史记录</span><strong id="historyCount">—</strong><svg viewBox="0 0 100 80"><g fill="currentColor"><path opacity=".28" d="M12 50 50 30 88 50 50 70Z"/><path opacity=".6" d="M12 39 50 19 88 39 50 59Z"/><path d="M12 28 50 8 88 28 50 48Z"/></g></svg></button>
+    </div>
+    <div id="issues"></div>
+    <section class="panel">
+      <div class="toolbar"><h2 id="label">配置清单</h2>
+        <input id="search" type="search" aria-label="搜索名称" placeholder="搜索服务或技能…">
+        <button id="install">＋ 安装 Skill</button>
+      </div>
+      <div id="list"></div>
+    </section>
+    <p id="note"></p>
+  </div>
+</main>
+<dialog aria-labelledby="title">
+  <form id="form" autocomplete="off">
+    <h2 id="title"></h2>
+    <div id="fields"></div>
+    <p id="error" role="alert"></p>
+    <footer><button type="button" id="cancel">取消</button><button class="primary" id="submit">预览变更</button></footer>
+  </form>
+</dialog>
+</body></html>
