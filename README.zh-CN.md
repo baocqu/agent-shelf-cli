@@ -2,9 +2,21 @@
 
 [English](README.md) · [版本下载](https://github.com/baocqu/agent-shelf-cli/releases) · [维护记录](MAINTENANCE.md)
 
-统一管理 Codex、Claude Code 和 Cursor 的 MCP 服务与本地 Skills。v0.4.0 增加技能安装、更新、卸载和跨助手复制，默认只预览。
+统一管理 Codex、Claude Code 和 Cursor 的 MCP 服务与本地 Skills。可在不同项目间切换，预览后再确认变更。
 
 ![Agent Shelf 示例面板，展示三个 MCP 服务和一个共享技能](docs/dashboard.png)
+
+## v0.6.0 一键启动与环境管理
+
+请安装 Node.js 22 或更高版本及 npm。在可信的源码目录中，Windows 双击 **start.cmd**，macOS 打开 **start.command**。Linux 或解压后丢失可执行权限时，执行 `sh start.command`。依赖缺失时，脚本会运行 `npm ci --ignore-scripts`，首次使用需要联网安装依赖，并会重建本项目的 node_modules。安装后也可直接运行 `npm start`。
+
+启动器会在默认浏览器中打开演示项目。点击 **English** 或 **中文** 可切换语言，选择保留在当前标签页的网址中。若浏览器未自动打开，请手动打开终端显示的私有链接。按 Ctrl+C 停止服务。
+
+1. 点击「管理环境」→「添加项目环境」，输入唯一名称和已有目录的绝对路径。
+2. 在顶部选择启动项目、用户目录或已登记的环境。各标签页独立选择。切换环境会清空当前界面和待确认的预览。
+3. 可重命名或移除登记。移除不会删除项目、配置或历史。名称及路径明文保存于 `~/.agent-shelf/profiles` 或 `AGENT_SHELF_HOME/profiles`，历史按实际目录与范围隔离。
+
+一键启动默认启用 `--profiles`，可访问已登记项目和用户目录，仅在可信设备使用。如要限制为单个目录，可运行 `node cli.js dashboard --open --project /path/to/project`。每个项目环境对应一个目录，不会替换同一目录下的多套配置文件。
 
 ## 快速体验
 
@@ -28,7 +40,7 @@ node cli.js dashboard --project examples/demo
 
 扫描期间不联网、不执行服务、不改文件。报告保留名称，分享前请自行检查。请勿上传真实配置。使用可信且稳定的本地目录，单份配置上限 4 MiB，链接路径会跳过并报告。
 
-## v0.5.0 本地可视化面板
+## 单范围本地面板
 
 安装依赖后，从仓库根目录任选一条命令启动。把项目路径换成实际目录，首次体验建议使用临时副本。直接对 examples/demo 应用变更会改动仓库示例。
 

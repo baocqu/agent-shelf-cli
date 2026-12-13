@@ -2,6 +2,12 @@
 
 Project owner and initial maintainer: [baocqu](https://github.com/baocqu).
 
+## 2026-12-13 · v0.6.0
+
+- Added Chinese and English UI switching, platform starters and optional browser launch. Existing single-scope dashboard commands still work.
+- Added opt-in project registration, rename, removal and per-tab selection. Registry files contain local names and paths only. Each request resolves its selected root before using existing configuration and history operations.
+- Verified language switching and the project lifecycle in Chrome with an isolated demo, including a 390-pixel viewport. Added tests for startup arguments, persistence, removed directories and isolated tabs. Developed and tested with OpenAI Codex assistance.
+
 ## 2026-12-13 · v0.5.0
 
 - Verified a fresh public checkout with Node.js 22 on Windows. All 44 tests passed. Added a dashboard screenshot from an isolated demo directory and source archive instructions in both languages.

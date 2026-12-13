@@ -17,6 +17,8 @@ aside small{margin:0 14px 12px;color:#91a5ba}
 nav{display:grid;gap:6px}
 nav button{justify-content:flex-start;gap:14px;border:0;background:none;padding:13px 15px}
 nav button:hover{background:#20354a}
+nav svg{flex-shrink:0}
+html[lang=en] nav button{font-size:13px;gap:9px;padding-inline:8px}
 nav [aria-current]{background:#244749;color:#8af1d6}
 nav svg,header svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .foot{margin-top:auto;padding:20px 8px 0;border-top:1px solid #304155;font-size:12px}
@@ -28,6 +30,13 @@ header,.heading{justify-content:space-between}
 header{background:white;border-bottom:1px solid var(--line);padding:15px 4.5%}
 header button{padding:5px 11px;font-size:13px}
 #scope{flex:1;min-width:0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;color:var(--muted)}
+#profile{max-width:190px;background:#eff9f6;color:#095e55;border-color:#b8dfd7;padding:6px;font-weight:600}
+#language{color:var(--teal)}
+.profile-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid var(--line)}
+.profile-row span{flex:1;min-width:120px;white-space:pre-line}
+.profile-row button{font-size:12px;padding:6px}
+@media(max-width:1050px){#scope{flex-basis:100%;order:5}}
+@media(max-width:600px){#profile{max-width:145px}header{gap:6px}header button{padding:6px 8px}html[lang=en] nav button{padding:7px 4px;font-size:12px}}
 .content{width:91%;max-width:1240px;margin:35px auto}
 h1{font-size:29px;letter-spacing:-1px;margin-top:3px}
 h2{font-size:18px}

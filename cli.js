@@ -11,6 +11,8 @@ import { readFileSync } from 'node:fs'
 const usage = `agent-shelf [command] [--project DIR | --user] [--json]
   scan [--check]       Show the inventory (default)
   dashboard            Start a local browser dashboard (Ctrl+C to stop)
+  --open               Open the dashboard in your default browser
+  --profiles           Enable switching between registered projects and your home
   snapshot             Save inventory and configuration hashes
   backup               Save snapshot plus encrypted configs (passphrase on stdin)
   history              List saved IDs, newest first
@@ -69,6 +71,7 @@ let message = 'Check arguments and directory access.\n' + usage
 try {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
     project: { type: 'string' }, user: { type: 'boolean' },
+    open: { type: 'boolean' }, profiles: { type: 'boolean' },
     apply: { type: 'string' },
     json: { type: 'boolean' }, check: { type: 'boolean' },
     help: { type: 'boolean', short: 'h' }
@@ -78,6 +81,7 @@ try {
   } else {
     if (values.project === '' || (values.user && values.project !== undefined)) throw Error()
     const [command = 'scan', ...args] = positionals
+    if (command !== 'dashboard' && (values.open || values.profiles)) throw Error()
     const lengths = { dashboard: 0, scan: 0, history: 0, snapshot: 0, backup: 0, diff: 2, unpack: 2, sync: 3, rollback: 1 }
     if (values.apply !== undefined && !['sync', 'rollback', 'skill'].includes(command)) throw Error()
     if ((command !== 'skill' && lengths[command] !== args.length) || (values.check && command !== 'scan')) throw Error()
@@ -85,8 +89,9 @@ try {
     const scope = values.user ? 'user' : 'project'
     if (command === 'dashboard') {
       const { dashboard } = await import('./dashboard.js')
-      const { url } = await dashboard(root, scope, process.env.AGENT_SHELF_HOME || undefined)
+      const { url } = await dashboard(root, scope, process.env.AGENT_SHELF_HOME || undefined, values.profiles)
       console.log(values.json ? JSON.stringify({ url }) : 'Open privately in your browser (Ctrl+C to stop):\n' + url)
+      if (values.open) (await import('./launcher.js')).openBrowser(url)
     } else if (command === 'scan') {
       const report = scan(root, scope)
       console.log(values.json ? JSON.stringify(report, null, 2) : display(report))

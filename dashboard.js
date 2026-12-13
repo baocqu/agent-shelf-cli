@@ -6,10 +6,12 @@ import { scan } from './inventory.js'
 import { history } from './history.js'
 import { sync, rollback, SyncError } from './sync.js'
 import { skill, SkillError } from './skills.js'
+import { profiles } from './profiles.js'
 
 const assets = new Map([
   ['/', ['index.html', 'text/html']],
   ['/app.js', ['app.js', 'text/javascript']],
+  ['/locale.js', ['locale.js', 'text/javascript']],
   ['/style.css', ['style.css', 'text/css']]
 ])
 
@@ -40,8 +42,9 @@ function dispatch(root, scope, home, store, request) {
   }
 }
 
-export async function dashboard(root, scope, home) {
-  const store = history(root, scope, home)
+export async function dashboard(root, scope, home, multiple = false) {
+  const registry = multiple ? profiles(root, scope, home) : null
+  const initial = history(root, scope, home)
   const key = randomBytes(32).toString('hex')
   const server = createServer(async (req, res) => {
     const host = '127.0.0.1:' + req.socket.localPort
@@ -53,8 +56,9 @@ export async function dashboard(root, scope, home) {
     if (req.headers.host !== host) return send(403, {})
     try {
       if (req.method === 'GET' && req.url === '/favicon.ico') return res.writeHead(204).end()
-      if (req.method === 'GET' && assets.has(req.url)) {
-        const [file, type] = assets.get(req.url)
+      const path = req.url.split('?', 1)[0]
+      if (req.method === 'GET' && assets.has(path)) {
+        const [file, type] = assets.get(path)
         const bytes = readFileSync(new URL('./web/' + file, import.meta.url))
         return res.writeHead(200, { 'Content-Type': type + '; charset=utf-8' }).end(bytes)
       }
@@ -69,7 +73,17 @@ export async function dashboard(root, scope, home) {
         chunks.push(part)
       }
       const data = JSON.parse(Buffer.concat(chunks).toString('utf8'))
-      send(200, dispatch(root, scope, home, store, data))
+      if (data.command === 'profiles') {
+        if (!Array.isArray(data.args)) return send(400, {})
+        if (!registry) return data.args.length ? send(403, {}) : send(200, [])
+        return send(200, registry.manage(data.args))
+      }
+      const id = data.profile ?? 'default'
+      if (!registry && id !== 'default') return send(403, {})
+      // Selection belongs to the request, never to the server shared by other tabs.
+      const selected = registry ? registry.select(id) : { root, scope }
+      const store = registry ? history(selected.root, selected.scope, home) : initial
+      send(200, dispatch(selected.root, selected.scope, home, store, data))
     } catch (error) {
       const message = error instanceof SkillError || error instanceof SyncError
         ? error.message : '请检查配置诊断、绝对路径、目录权限或备份口令。'

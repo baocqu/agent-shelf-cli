@@ -4,7 +4,17 @@
 
 Manage local skills and MCP servers across **Codex, Claude Code and Cursor**. Preview a change before applying it.
 
-![Agent Shelf dashboard comparing three sample MCP servers and a shared skill](docs/dashboard.png)
+![Agent Shelf dashboard comparing three sample MCP servers and a shared skill](docs/dashboard-en.png)
+
+## One-click launch and environments (v0.6.0)
+
+Install Node.js 22+ with npm, then use a trusted checkout or extracted source archive. On Windows double-click **start.cmd**. On macOS open **start.command**. On Linux or if the archive lost executable permissions, run `sh start.command`. The scripts run `npm ci --ignore-scripts` if dependencies are missing, which requires registry access on first use and replaces the local node_modules directory. After installation, `npm start` works on all three platforms.
+
+The starter opens the demo project in the default browser. Click **English** or **中文** to switch languages. The selection stays in that tab's URL. If no browser opens, use the private link in the terminal. Stop the server with Ctrl+C.
+
+Choose **Environments → Add project** and enter a unique name and an existing absolute project path. Each tab selects a project or your user home independently. Changing the selection clears the current view and pending previews. Rename or remove a saved project from **Environments**. Removing the registration leaves files and history in place. Names and paths persist as plaintext under `~/.agent-shelf/profiles` or `AGENT_SHELF_HOME/profiles`. History follows the actual path and scope, not the label.
+
+The starter enables `--profiles`, which grants the local dashboard access to registered projects and your user scope. Only use it on a trusted machine. To restrict a session to a single project and still open your browser, run `node cli.js dashboard --open --project /path/to/project` without `--profiles`. Environments point to separate folders, so they do not swap configuration files inside one project.
 
 ## Quick start
 
@@ -28,7 +38,7 @@ MCP    preview  -         -            command
 Skill  review   present   present      present
 ```
 
-## Local dashboard (v0.5.0)
+## Single-scope dashboard
 
 Run one command, then open the complete private URL printed in the terminal. Use a disposable project for experiments. The sample project lives in this checkout and applying changes there modifies tracked fixtures.
 
@@ -37,7 +47,7 @@ node cli.js dashboard --project /path/to/project
 node cli.js dashboard --user
 ```
 
-The dashboard uses a Chinese interface. **总览** shows inventory, search and diagnostics. **MCP 服务** previews synchronization. **Skills** manages local folders. **历史与备份** compares two records, extracts backups and previews sync rollback. The top actions save a snapshot or encrypted backup. Use absolute paths on the machine running Agent Shelf for skill imports and extraction. Enter passphrases in the dialog, never in a URL.
+**Overview** shows inventory, search and diagnostics. **MCP servers** previews synchronization. **Skills** manages local folders. **History & backups** compares two records, extracts backups and previews sync rollback. The top actions save a snapshot or encrypted backup. Use absolute paths on the machine running Agent Shelf for skill imports and extraction. Enter passphrases in the dialog, never in a URL.
 
 The Node process listens on a random IPv4 loopback port. Each launch has its own access link and fixed project or home scope. Treat the link like a password. Anyone with the link and local access can make changes. Do not forward the port, share the URL or run on an untrusted machine. Ctrl+C stops the server and invalidates the link. Closing a browser tab alone leaves it running.
 

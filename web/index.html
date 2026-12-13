@@ -21,10 +21,17 @@
     <button data-page="Skill"><svg><path d="m12 2 2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8Z"/></svg>Skills</button>
     <button data-page="history"><svg><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2"/></svg>历史与备份</button>
   </nav>
-  <div class="foot"><b>●</b> 本机运行 <span>v0.5.0</span></div>
+  <div class="foot"><b>●</b> 本机运行 <span>v0.6.0</span></div>
 </aside>
 <main>
-  <header><div id="scope"></div><button id="export" disabled>导出 JSON</button><button id="refresh"><svg><path d="M20 10a8 8 0 1 0-1 7m1-13v6h-6"/></svg>刷新</button></header>
+  <header>
+    <select id="profile" aria-label="当前环境" hidden></select>
+    <button id="manage" hidden>管理环境</button>
+    <div id="scope"></div>
+    <button id="language" aria-label="English / 中文">English</button>
+    <button id="export" disabled>导出 JSON</button>
+    <button id="refresh"><svg><path d="M20 10a8 8 0 1 0-1 7m1-13v6h-6"/></svg>刷新</button>
+  </header>
   <div class="content">
     <section class="heading"><div><small>AGENT SHELF &nbsp; / &nbsp; LOCAL</small><h1>工作空间总览</h1></div>
       <div class="actions"><button id="backup">加密备份</button><button id="snapshot" class="primary">＋ 保存快照</button></div>
