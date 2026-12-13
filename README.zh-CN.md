@@ -1,17 +1,24 @@
 # Agent Shelf · AI 编程助手配置清单
 
+[English](README.md) · [版本下载](https://github.com/baocqu/agent-shelf-cli/releases) · [维护记录](MAINTENANCE.md)
+
 统一管理 Codex、Claude Code 和 Cursor 的 MCP 服务与本地 Skills。v0.4.0 增加技能安装、更新、卸载和跨助手复制，默认只预览。
+
+![Agent Shelf 示例面板，展示三个 MCP 服务和一个共享技能](docs/dashboard.png)
 
 ## 快速体验
 
-安装 Node.js 22 或更新版本，在终端执行以下命令。
+安装 Node.js 22 或更新版本和 npm，在终端执行以下命令。如果已下载源码 ZIP，请先解压，在解压后的项目根目录从 `npm ci` 开始执行。
 
 ```sh
 git clone https://github.com/baocqu/agent-shelf-cli.git
 cd agent-shelf-cli
 npm ci --ignore-scripts
 npm run demo
+node cli.js dashboard --project examples/demo
 ```
+
+打开终端最后输出的私有链接。搜索 **preview**，点击「同步」，查看变更预览后点击「取消」。此流程使用虚构配置，不会修改个人助手设置。按 Ctrl+C 停止面板。
 
 - 运行 `node cli.js --project examples/demo` 查看示例，可替换为自己的项目根目录。
 - 运行 `node cli.js --user` 单独检查用户主目录。默认只检查当前目录。

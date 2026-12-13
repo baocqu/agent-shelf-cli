@@ -4,6 +4,8 @@ Project owner and initial maintainer: [baocqu](https://github.com/baocqu).
 
 ## 2026-12-13 · v0.5.0
 
+- Verified a fresh public checkout with Node.js 22 on Windows. All 44 tests passed. Added a dashboard screenshot from an isolated demo directory and source archive instructions in both languages.
+
 - Added a locally served Chinese dashboard for inventory search, diagnostics, JSON export, snapshot comparison, backup and extraction, MCP sync and rollback, and skill management. The launch command selects a single project or user scope.
 - Reused the existing operations and content-bound previews. The dashboard listens only on IPv4 loopback, with a fresh private link for each launch. No frontend build step or additional runtime dependency is required.
 - Added four HTTP integration tests. Verified desktop and mobile layouts in Chrome with a disposable project, including saving snapshots, cancelling an MCP preview, confirming a skill removal and comparing the resulting records.

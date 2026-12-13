@@ -1,19 +1,24 @@
 # Agent Shelf
 
-[中文指南](README.zh-CN.md) · [Maintenance log](MAINTENANCE.md) · [CI](https://github.com/baocqu/agent-shelf-cli/actions)
+[中文指南](README.zh-CN.md) · [Releases](https://github.com/baocqu/agent-shelf-cli/releases) · [Maintenance log](MAINTENANCE.md) · [CI](https://github.com/baocqu/agent-shelf-cli/actions)
 
 Manage local skills and MCP servers across **Codex, Claude Code and Cursor**. Preview a change before applying it.
 
-## Try the fixture
+![Agent Shelf dashboard comparing three sample MCP servers and a shared skill](docs/dashboard.png)
 
-Use Node.js 22 or newer and npm. Run from a source checkout.
+## Quick start
+
+Use Node.js 22 or newer and npm. If you downloaded the source ZIP, extract it, open a terminal in the extracted directory and start at `npm ci`.
 
 ```sh
 git clone https://github.com/baocqu/agent-shelf-cli.git
 cd agent-shelf-cli
 npm ci --ignore-scripts
 npm run demo
+node cli.js dashboard --project examples/demo
 ```
+
+Open the private URL printed by the last command. Try searching for **preview**, select **同步** and inspect the proposed fields, then cancel with **取消**. This uses synthetic data. Stop the dashboard with Ctrl+C. The CLI demo prints the same inventory.
 
 ```text
 Type   Name     Codex     Claude Code  Cursor
