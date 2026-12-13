@@ -1,0 +1,5 @@
+[mcp_servers.docs]
+url = "https://docs.example.org/mcp"
+[mcp_servers.archive]
+command = "demo-only"
+enabled = false
