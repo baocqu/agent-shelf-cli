@@ -3,14 +3,40 @@ import { parseArgs } from 'node:util'
 import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import { scan, display } from './inventory.js'
+import { history } from './history.js'
+import { readFileSync } from 'node:fs'
 
-const usage = `agent-shelf [--project DIR | --user] [--json] [--check]
+const usage = `agent-shelf [command] [--project DIR | --user] [--json]
+  scan [--check]       Show the inventory (default)
+  snapshot             Save inventory and configuration hashes
+  backup               Save snapshot plus encrypted configs (passphrase on stdin)
+  history              List saved IDs, newest first
+  diff OLD NEW         Compare two saved IDs
+  unpack ID NEW_DIR    Decrypt into a new directory (passphrase on stdin)
   Default: current project. --user scans your home directory instead.
   --check exits 1 on diagnostics. Missing optional sources are normal.
   Reports include names. Review before sharing.`
 
+function password() {
+  if (process.stdin.isTTY) throw Error('Use piped input.')
+  return readFileSync(0, 'utf8').replace(/\r?\n$/, '')
+}
+
+function format(command, result) {
+  if (command === 'history') return result.map(row =>
+    [row.id, row.created, row.backedUp ? 'backup' : 'snapshot', row.count + ' entries'].join('  ')
+  ).join('\n') || 'No history.'
+  if (command === 'diff') return result.map(row =>
+    [row.change, row.kind, row.name, row.client, row.client && ((row.from ?? '-') + ' -> ' + (row.to ?? '-'))]
+      .filter(Boolean).join('  ').replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, '?')
+  ).join('\n') || 'No changes.'
+  if (command === 'unpack') return 'Extracted ' + result.files.length + ' configuration files.'
+  return 'Saved ' + command + ' ' + result.id
+}
+
+let message = 'Check arguments and directory access.\n' + usage
 try {
-  const { values } = parseArgs({ options: {
+  const { values, positionals } = parseArgs({ allowPositionals: true, options: {
     project: { type: 'string' }, user: { type: 'boolean' },
     json: { type: 'boolean' }, check: { type: 'boolean' },
     help: { type: 'boolean', short: 'h' }
@@ -19,11 +45,34 @@ try {
     console.log(usage)
   } else {
     if (values.project === '' || (values.user && values.project !== undefined)) throw Error()
-    const report = scan(values.user ? homedir() : resolve(values.project ?? '.'), values.user ? 'user' : 'project')
-    console.log(values.json ? JSON.stringify(report, null, 2) : display(report))
-    if (values.check && report.issues.length) process.exitCode = 1
+    const [command = 'scan', ...args] = positionals
+    const lengths = { scan: 0, history: 0, snapshot: 0, backup: 0, diff: 2, unpack: 2 }
+    if (lengths[command] !== args.length || (values.check && command !== 'scan')) throw Error()
+    const root = values.user ? homedir() : resolve(values.project ?? '.')
+    const scope = values.user ? 'user' : 'project'
+    if (command === 'scan') {
+      const report = scan(root, scope)
+      console.log(values.json ? JSON.stringify(report, null, 2) : display(report))
+      if (values.check && report.issues.length) process.exitCode = 1
+    } else {
+      const store = history(root, scope, process.env.AGENT_SHELF_HOME || undefined)
+      let result
+      switch (command) {
+        case 'history': result = store.list(); break
+        case 'diff': result = store.diff(...args); break
+        case 'snapshot':
+        case 'backup':
+          message = 'Cannot save. Check scan diagnostics and storage. Backup needs configs and a piped passphrase (12+ characters).'
+          result = command === 'backup' ? store.save(password()) : store.save()
+          break
+        case 'unpack':
+          message = 'Cannot unpack. Check backup ID, passphrase and new destination.'
+          result = store.unpack(args[0], args[1], password())
+      }
+      console.log(values.json ? JSON.stringify(result, null, 2) : format(command, result))
+    }
   }
 } catch {
-  console.error('Check arguments and directory access.\n' + usage)
+  console.error(message)
   process.exitCode = 2
 }

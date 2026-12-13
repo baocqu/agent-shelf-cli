@@ -1,12 +1,21 @@
 {
   "name": "agent-shelf-cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Compare MCP and skill inventories across Codex, Claude Code and Cursor.",
   "type": "module",
   "license": "MIT",
   "private": true,
-  "bin": { "agent-shelf": "./cli.js" },
-  "engines": { "node": ">=22" },
-  "scripts": { "test": "node --test", "demo": "node cli.js --project examples/demo" },
-  "dependencies": { "smol-toml": "1.9.1" }
+  "bin": {
+    "agent-shelf": "./cli.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "demo": "node cli.js --project examples/demo"
+  },
+  "dependencies": {
+    "smol-toml": "1.9.1"
+  }
 }

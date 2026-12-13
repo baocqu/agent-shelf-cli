@@ -19,7 +19,11 @@ function inspect(root, relative) {
   return stat
 }
 
-export function scan(root, scope = 'project') {
+export function sources(scope) {
+  return ['.codex/config.toml', scope === 'user' ? '.claude.json' : '.mcp.json', '.cursor/mcp.json']
+}
+
+export function scan(root, scope = 'project', capture = null) {
   if (!lstatSync(root).isDirectory()) throw Error('invalid root')
   const rows = new Map()
   const issues = []
@@ -35,13 +39,15 @@ export function scan(root, scope = 'project') {
     }
   }
 
-  const files = ['.codex/config.toml', scope === 'user' ? '.claude.json' : '.mcp.json', '.cursor/mcp.json']
+  const files = sources(scope)
   files.forEach((source, i) => {
     try {
       const stat = inspect(root, source)
       if (!stat) return
       if (!stat.isFile() || stat.size > limit) throw Error()
-      const raw = readFileSync(join(root, source), 'utf8').replace(/^\uFEFF/, '')
+      const bytes = readFileSync(join(root, source))
+      if (capture) capture[source] = bytes
+      const raw = bytes.toString('utf8').replace(/^\uFEFF/, '')
       const config = i === 0 ? parse(raw) : JSON.parse(raw)
       if (!object(config)) throw Error()
       const servers = config[i === 0 ? 'mcp_servers' : 'mcpServers']

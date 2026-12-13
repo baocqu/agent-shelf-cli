@@ -41,11 +41,39 @@ The default root is the current directory. Use one scope at a time. A dash indic
 
 Reads top-level `mcp_servers` in TOML and `mcpServers` in strict JSON. Classifies command and URL transports. Skills use immediate folder names containing a regular SKILL.md. Only these paths are covered. No ancestor search, custom home overrides, plugin discovery, nested Claude project settings, policy resolution or skill frontmatter validation.
 
+## Local history and backups (v0.2.0)
+
+Run from the checkout. Use the same project directory or `--user` on every command. Replace OLD and NEW with IDs from history.
+
+```sh
+node cli.js snapshot --project examples/demo
+# Edit a configuration, then save another snapshot.
+node cli.js snapshot --project examples/demo
+node cli.js history --project examples/demo
+node cli.js diff OLD NEW --project examples/demo --json
+```
+
+Snapshots contain names, client states and SHA-256 file digests in plaintext. The diff shows added, removed and changed entries by client. A file-only change can mean a changed URL, comment or whitespace. Skill folders are inventoried, but skill text and auxiliary files are excluded. Resolve scan diagnostics before saving. Missing optional files are omitted.
+
+For a recoverable backup, pipe a long unique passphrase from a trusted source on standard input. The following Bash example prompts without echo. Keep the passphrase separately. Loss of the passphrase prevents decryption.
+
+```bash
+read -rs -p "Backup passphrase: " phrase
+printf '%s' "$phrase" | node cli.js backup --project examples/demo
+# Replace BACKUP_ID with the printed ID. Choose a new private path outside Git.
+printf '%s' "$phrase" | node cli.js unpack BACKUP_ID "$HOME/shelf-export" --project examples/demo
+unset phrase
+```
+
+Input is UTF-8, at least 12 characters, with one final line ending stripped. Backup adds an AES-256-GCM encrypted copy of the **entire supported configuration files**, including unrelated settings and credentials, to a snapshot. Keys use scrypt with a fresh salt. Inventory metadata remains visible. Unpack writes plaintext only to a new directory. Inspect the result privately before manual recovery. No live configuration is replaced.
+
+History lives under `~/.agent-shelf`, grouped by canonical root path and scope. Moving the project changes its history key. Use `AGENT_SHELF_HOME` for a trusted private location outside repositories. Keep access restricted with OS permissions, especially on Windows. Storage is local and has no automatic expiry. A local backup alone cannot protect against device loss.
+
 ## Privacy and exit codes
 
 The scanner runs offline. It never launches a configured command, contacts a server or edits your files. It reads configuration locally and omits command values, URLs, arguments, environment values and skill bodies from reports. **Names remain visible.** Review reports before sharing. Use trusted, stable local directories. Linked paths are skipped with diagnostics and each config has a 4 MiB limit.
 
-Exit 0 means the report was produced. With `--check`, diagnostics return 1. Invalid arguments or an inaccessible root return 2. Missing optional files are normal.
+Exit 0 means success. With `scan --check`, diagnostics return 1. Invalid arguments, an inaccessible root or failed history operations return 2. Missing optional files are normal.
 
 ## Contribute
 

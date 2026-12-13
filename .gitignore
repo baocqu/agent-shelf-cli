@@ -3,4 +3,6 @@ node_modules/
 *.log
 coverage/
 reports/
+.agent-shelf/
+*.shelf.json
 .DS_Store
