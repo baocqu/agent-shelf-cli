@@ -1,6 +1,8 @@
 export const language = new URL(location.href).searchParams.get('lang') === 'en' ? 'en' : 'zh-CN'
 
 const english = {
+  "偏好文件无法读取，已暂停更新检查。请备份并修复 preferences.json，然后刷新。": "Preferences unreadable. Update checks paused. Back up and repair preferences.json, then refresh.",
+  "分类暂不可用。请备份并修复当前环境的 categories 文件，然后刷新。": "Categories unavailable. Back up and repair the categories file for this workspace, then refresh.",
   "外观与更新": "Appearance & updates",
   "助手检测": "Assistant detection",
   "筛选分类": "Filter categories",

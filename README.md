@@ -19,6 +19,10 @@ Compare MCP servers and local skills across **Codex, Claude Code and Cursor**. S
 
 Preferences and labels live under `data/shelf` on the desktop or the dashboard storage directory (by default `~/.agent-shelf`). Keep them private. Category names can reveal project details.
 
+### Recovering local settings (v0.8.2 source)
+
+If `preferences.json` cannot be read, the dashboard uses the system theme and pauses update checks. An unreadable `categories-*.json` disables category editing and filtering for that workspace. You can still inspect the inventory. Back up the storage directory before repairing the affected file or restoring a known good copy. Click **Refresh** to retry. The v0.8.0 release predates this behavior.
+
 ## Start on Windows x64
 
 1. Download the [v0.8.0 desktop ZIP](https://github.com/baocqu/agent-shelf-cli/releases/download/v0.8.0/Agent-Shelf-Desktop-v0.8.0-win-x64.zip) and [checksum](https://github.com/baocqu/agent-shelf-cli/releases/download/v0.8.0/Agent-Shelf-Desktop-v0.8.0-win-x64.zip.sha256). In the download folder run `Get-FileHash .\Agent-Shelf-Desktop-v0.8.0-win-x64.zip` in PowerShell and compare the SHA-256 values. The app is unsigned.
@@ -192,4 +196,4 @@ Run `npm test` and `npm run demo`. Include synthetic fixtures and expected behav
 
 ## Build the Windows desktop
 
-To build from a clean Windows x64 Git checkout, run `npm ci --ignore-scripts` and `npm run desktop:build`. The build verifies Electron 45.7.0, uses committed demo files, and tests the extracted app twice before writing to `dist`. Set `ELECTRON_ZIP` to a cached runtime archive for offline packaging.
+To build from a clean Windows x64 Git checkout, run `npm ci --ignore-scripts` and `npm run desktop:build`. The build verifies Electron 45.7.0, uses committed demo files, and tests the extracted app three times before writing to `dist`. Set `ELECTRON_ZIP` to a cached runtime archive for offline packaging.

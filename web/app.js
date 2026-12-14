@@ -11,6 +11,7 @@ const changes = { install: t('安装'), update: t('更新'), uninstall: t('卸�
 let page = 'all'
 let items = []
 let categories = new Map()
+let categoriesUnavailable = false
 let updateInfo = { theme: 'system', auto: false }
 const systemDark = matchMedia('(prefers-color-scheme: dark)')
 
@@ -23,6 +24,7 @@ systemDark.addEventListener('change', theme)
 function showUpdates(info) {
   updateInfo = info
   theme()
+  $('settings').disabled = !!info.preferencesUnavailable
   $('settings').textContent = info.available ? t('发现新版') + ' ' + info.latest : t('外观与更新')
 }
 
@@ -49,7 +51,16 @@ function settings() {
   const check = button(t('立即检查'), async () => {
     check.disabled = true
     status.textContent = t('检查中…')
-    try { showUpdates(await api('updates', ['manual'])); describe() }
+    try {
+      const info = await api('updates', ['manual'])
+      if (info.preferencesUnavailable) {
+        dialog.close()
+        await refresh()
+      } else {
+        showUpdates(info)
+        describe()
+      }
+    }
     catch { status.textContent = t('检查失败，请稍后重试') }
     finally { check.disabled = false }
   })
@@ -200,7 +211,11 @@ function render() {
     const mcp = item.kind === 'MCP'
     const actions = [button(mcp ? t('同步') : t('复制'), () => transfer(item))]
     if (mcp) actions.push(button(t('检查连接'), () => checkServer(item).catch(e => notice(e.message, true))))
-    else actions.push(button(t('分类'), () => classify(item)))
+    else {
+      const edit = button(t('分类'), () => classify(item))
+      edit.disabled = categoriesUnavailable
+      actions.push(edit)
+    }
     if (!mcp) actions.push(button(t('更新'), () => localSkill('update', item)), button(t('卸载'), () => localSkill('uninstall', item)))
     return [[el('span', item.kind, 'badge ' + (mcp ? '' : 'purple')), '  ' + item.name, !mcp && categories.get(item.name) ? el('span', categories.get(item.name), 'tag') : ''],
       ...Object.values(clients).map(client => state(item.clients[client])), actions]
@@ -211,9 +226,12 @@ function render() {
 async function refresh(message = '') {
   $('refresh').disabled = true
   try {
-    const data = await api('scan')
+    const [data, prefs] = await Promise.all([api('scan'), api('updates', ['cached'])])
+    showUpdates(prefs)
     items = data.items
     categories = new Map(data.categories)
+    categoriesUnavailable = data.categoriesUnavailable
+    $('category').disabled = categoriesUnavailable
     const previous = $('category').value
     const labels = [...new Set(categories.values())].filter(Boolean).sort()
     $('category').replaceChildren(new Option(t('全部分类'), ''), new Option(t('未分类'), '-'),
@@ -240,6 +258,12 @@ async function refresh(message = '') {
     $('mcp').textContent = items.filter(x => x.kind === 'MCP').length
     $('skills').textContent = items.filter(x => x.kind === 'Skill').length
     $('issues').replaceChildren(...data.issues.map(x => el('div', x.source + ' · ' + t(x.problem))))
+    if (updateInfo.preferencesUnavailable) {
+      $('issues').append(el('div', t('偏好文件无法读取，已暂停更新检查。请备份并修复 preferences.json，然后刷新。')))
+    }
+    if (categoriesUnavailable) {
+      $('issues').append(el('div', t('分类暂不可用。请备份并修复当前环境的 categories 文件，然后刷新。')))
+    }
     records = []
     try {
       records = await api('history')
@@ -462,14 +486,13 @@ function profileName(entry) {
 }
 async function checkOnStartup() {
   try {
-    const { latest, available, failed } = await api('updates', ['startup'])
-    showUpdates({ ...updateInfo, latest, available, failed })
+    const info = await api('updates', ['startup'])
+    if (info.preferencesUnavailable) return refresh()
+    showUpdates({ ...updateInfo, latest: info.latest, available: info.available, failed: info.failed })
   } catch { notice(t('检查失败，请稍后重试'), true) }
 }
 async function init() {
   try {
-    showUpdates(await api('updates', ['cached']))
-    if (updateInfo.auto) checkOnStartup()
     const entries = await api('profiles')
     if (entries.length) {
       for (const entry of entries) $('profile').add(new Option(profileName(entry), entry.id))
@@ -479,6 +502,7 @@ async function init() {
       if (!$('profile').value) throw Error(t('环境已移除，请重新选择。'))
     }
     await refresh()
+    if (updateInfo.auto) checkOnStartup()
   } catch (error) { notice(error.message, true) }
 }
 init()

@@ -2,6 +2,12 @@
 
 Project owner and initial maintainer: [baocqu](https://github.com/baocqu).
 
+## 2026-12-14 · v0.8.2 source · Recovery from unreadable local settings
+
+- Reproduced a dashboard startup failure with truncated preference and category files during a maintainer review.
+- Kept the inventory available, paused affected controls and added localized recovery guidance. Refresh retries the files after repair.
+- Added tests for independent failures, recovery and a third packaged launch with both files truncated in the disposable test copy.
+
 ## 2026-12-13 · v0.8.1 source · MCP sync previews
 
 - Reproduced an incomplete replacement preview during a maintainer review. Normalizing the destination before comparing fields hid removals such as `enabled` and `type`.

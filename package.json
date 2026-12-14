@@ -1,6 +1,6 @@
 {
   "name": "agent-shelf-cli",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "description": "Local dashboard and CLI for skills and MCP servers across Codex, Claude Code and Cursor.",
   "type": "module",
   "license": "MIT",

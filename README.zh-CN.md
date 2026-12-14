@@ -19,6 +19,10 @@
 
 偏好与分类保存在桌面版的 `data/shelf` 或面板存储目录（默认 `~/.agent-shelf`）。分类可能包含项目相关信息，请妥善保管。
 
+### 本地设置异常时如何恢复（v0.8.2 源码）
+
+无法读取 `preferences.json` 时，面板跟随系统主题并暂停更新检查。无法读取 `categories-*.json` 时，当前环境暂停分类编辑和筛选，仍可查看清单。请先备份存储目录，再修复对应文件或从可靠备份恢复，最后点击「刷新」重试。v0.8.0 正式版尚未包含此改进。
+
 ## Windows x64 快速上手
 
 1. 下载 [v0.8.0 免安装 ZIP](https://github.com/baocqu/agent-shelf-cli/releases/download/v0.8.0/Agent-Shelf-Desktop-v0.8.0-win-x64.zip) 和 [校验文件](https://github.com/baocqu/agent-shelf-cli/releases/download/v0.8.0/Agent-Shelf-Desktop-v0.8.0-win-x64.zip.sha256)。在下载目录用 PowerShell 运行 `Get-FileHash .\Agent-Shelf-Desktop-v0.8.0-win-x64.zip`，核对 SHA-256。程序尚未签名。
@@ -175,4 +179,4 @@ unset phrase
 
 ## 构建 Windows 桌面版
 
-在 Windows x64 的干净 Git 工作区依次运行 `npm ci --ignore-scripts` 和 `npm run desktop:build`。构建会校验 Electron 45.7.0，使用 Git 已提交的演示文件，解压并两次启动验证后输出至 `dist`。可用 `ELECTRON_ZIP` 指向已缓存的运行时压缩包。
+在 Windows x64 的干净 Git 工作区依次运行 `npm ci --ignore-scripts` 和 `npm run desktop:build`。构建会校验 Electron 45.7.0，使用 Git 已提交的演示文件，解压并三次启动验证后输出至 `dist`。可用 `ELECTRON_ZIP` 指向已缓存的运行时压缩包。

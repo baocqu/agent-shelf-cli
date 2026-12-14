@@ -97,6 +97,7 @@ async function start() {
         if (document.documentElement.lang === '${language}' &&
             document.querySelector('#mcp')?.textContent === '3' &&
             document.querySelector('#skills')?.textContent === '1' &&
+            document.querySelectorAll('#list tbody tr').length === 4 &&
             document.querySelector('.foot span')?.textContent === 'v${app.getVersion()}' &&
             typeof require === 'undefined') return true
         await new Promise(resolve => setTimeout(resolve, 50))
@@ -104,6 +105,21 @@ async function start() {
       return false
     })()`)
     if (!ok) throw Error('Dashboard smoke test failed for ' + language)
+    if (process.argv.includes('--expect-storage-warning')) {
+      const warned = await view.executeJavaScript(`
+        document.querySelector('#settings').disabled &&
+        document.querySelector('#category').disabled &&
+        document.querySelectorAll('#issues > div').length === 2 &&
+        document.querySelector('#issues').textContent.includes('preferences.json') &&
+        document.querySelector('#issues').textContent.includes('categories') &&
+        document.querySelector('#issues').textContent.includes('${language}' === 'en' ? 'Update checks paused' : '已暂停更新检查')
+      `)
+      if (!warned) throw Error('Storage warning check failed for ' + language)
+    }
+  }
+  if (process.argv.includes('--expect-storage-warning')) {
+    writeFileSync(join(data, 'smoke.ok'), 'storage warnings')
+    return win.close()
   }
   await view.executeJavaScript(`(async () => {
     const find = selector => document.querySelector(selector)

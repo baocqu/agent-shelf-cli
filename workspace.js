@@ -101,10 +101,12 @@ export function workspace(root, scope, home = join(homedir(), '.agent-shelf')) {
   const label = value => typeof value === 'string' && value.length <= 40 && !/[\p{Cc}\p{Cf}]/u.test(value)
   function inventory() {
     const report = scan(root, scope)
-    const values = tags.read()
+    let values
+    try { values = tags.read() } catch { values = null }
     const categories = report.items.filter(x => x.kind === 'Skill').map(({ name }) =>
-      [name, Object.hasOwn(values, name) && label(values[name]) ? values[name] : ''])
-    return { ...report, root, categories, assistants: detect(root, scope, report.items) }
+      [name, values && Object.hasOwn(values, name) && label(values[name]) ? values[name] : ''])
+    return { ...report, root, categories, categoriesUnavailable: values === null,
+      assistants: detect(root, scope, report.items) }
   }
   function classify(name, value) {
     if (!label(value) || !scan(root, scope).items.some(x => x.kind === 'Skill' && x.name === name)) throw Error()
@@ -118,7 +120,12 @@ export function workspace(root, scope, home = join(homedir(), '.agent-shelf')) {
   }
   async function updates(mode, request = fetch, now = Date.now()) {
     if (!['cached', 'startup', 'manual'].includes(mode)) throw Error()
-    const prefs = settings.read()
+    let prefs
+    try { prefs = settings.read() } catch {
+      // Keep the inventory usable, but never guess consent or overwrite unreadable settings.
+      return { theme: 'system', auto: false, version, latest: null, failed: true,
+        available: false, preferencesUnavailable: true }
+    }
     const auto = prefs.auto === true
     const theme = ['light', 'dark'].includes(prefs.theme) ? prefs.theme : 'system'
     let latest = typeof prefs.latest === 'string' && stable.test(prefs.latest) ? prefs.latest : null

@@ -74,6 +74,15 @@ try {
     if (attempt === 1) writeFileSync(config, readFileSync(config, 'utf8') + '   ')
     else assert.ok(readFileSync(config, 'utf8').endsWith('   '))
   }
+  // Corrupt only the disposable extracted copy, never the distributed ZIP.
+  const shelf = join(cwd, 'data/shelf')
+  const categoryFile = readdirSync(shelf).find(name => name.startsWith('categories-'))
+  assert.ok(categoryFile)
+  for (const name of ['preferences.json', categoryFile]) writeFileSync(join(shelf, name), '{')
+  run(join(cwd, 'Agent Shelf.exe'), ['--smoke-test', '--expect-storage-warning'],
+    { cwd, timeout: 45000, stdio: 'inherit' })
+  assert.equal(readFileSync(marker, 'utf8'), 'storage warnings')
+  for (const name of ['preferences.json', categoryFile]) assert.equal(readFileSync(join(shelf, name), 'utf8'), '{')
   mkdirSync('dist', { recursive: true })
   const out = resolve('dist', name + '.zip')
   copyFileSync(archive, out)

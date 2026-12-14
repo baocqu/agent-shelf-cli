@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync, readFileSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { workspace, connection, detect, newer } from '../workspace.js'
@@ -88,6 +88,53 @@ test('HTTP errors, redirects and timeouts are distinct from a successful respons
   }
   const timeout = async () => { throw new DOMException('slow', 'TimeoutError') }
   assert.equal((await connection(...args, id, timeout)).state, 'timeout')
+})
+
+test('broken preferences neither contact GitHub nor get overwritten, and recover after repair', async t => {
+  const { api, home } = fixture(t)
+  api.preferences('dark', 'yes')
+  const file = join(home, 'preferences.json')
+  const saved = readFileSync(file)
+  const incomplete = '{"auto":true,"theme":'
+  writeFileSync(file, incomplete)
+  let calls = 0
+  for (const mode of ['cached', 'startup', 'manual']) {
+    const result = await api.updates(mode, () => { calls++ })
+    assert.equal(result.preferencesUnavailable, true)
+    assert.equal(result.theme, 'system')
+    assert.equal(result.auto, false)
+  }
+  assert.equal(calls, 0)
+  assert.throws(() => api.preferences('light', 'no'))
+  assert.equal(readFileSync(file, 'utf8'), incomplete)
+  writeFileSync(file, saved)
+  assert.equal((await api.updates('cached')).theme, 'dark')
+})
+
+test('unreadable categories leave inventory and preferences available, without replacing the file', async t => {
+  const { root, api, home, server } = fixture(t)
+  server({ command: 'demo' })
+  const folder = join(root, '.claude/skills/review')
+  mkdirSync(folder, { recursive: true })
+  writeFileSync(join(folder, 'SKILL.md'), 'demo')
+  api.classify('review', 'QA')
+  const file = join(home, readdirSync(home).find(name => name.startsWith('categories-')))
+  const saved = readFileSync(file)
+  for (const invalid of ['{"PRIVATE":', '[]', 'null']) {
+    writeFileSync(file, invalid)
+    const inventory = api.inventory()
+    assert.equal(inventory.categoriesUnavailable, true)
+    assert.equal(inventory.items.length, 2)
+    assert.deepEqual(inventory.categories, [['review', '']])
+    assert.doesNotMatch(JSON.stringify(inventory), /PRIVATE/)
+    assert.throws(() => api.classify('review', 'new'))
+    assert.equal(readFileSync(file, 'utf8'), invalid)
+    api.preferences('light', 'no')
+    assert.equal((await api.updates('cached')).theme, 'light')
+  }
+  writeFileSync(file, saved)
+  assert.equal(api.inventory().categoriesUnavailable, false)
+  assert.deepEqual(api.inventory().categories, [['review', 'QA']])
 })
 
 test('release comparisons are numeric and ignore prerelease and invalid tags', () => {
